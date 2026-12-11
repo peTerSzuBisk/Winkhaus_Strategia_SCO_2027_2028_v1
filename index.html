@@ -791,78 +791,485 @@
   }
   .org-sub { margin-left: 10px; border-left: 2px solid #94A3B8; padding-left: 6px; display: flex; flex-direction: column; gap: 4px; }
 
-  /* SHIP & ROCKS VISUAL */
-  .ship-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .tank-card {
-    border: 1px solid var(--wh-border);
-    border-radius: 6px;
-    padding: 14px;
-    background: #fff;
+  /* INTERACTIVE SHIP & ROCKS SIMULATOR (SLIDE 03) */
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 16px;
+    align-items: stretch;
   }
-  .tank-box {
-    position: relative;
-    height: 185px;
-    border: 2px solid #64748B;
-    border-top: none;
-    border-radius: 0 0 12px 12px;
-    margin-top: 22px;
-    overflow: hidden;
-    background: #F8FAFC;
+  .sim-stage-card {
+    background: #FFFFFF;
+    border: 1px solid var(--wh-border);
+    border-radius: 10px;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    padding: 8px;
-    gap: 5px;
+    gap: 11px;
+    box-shadow: 0 6px 22px rgba(0, 16, 92, 0.06);
   }
-  .water-high {
-    position: absolute;
-    left: 0; right: 0; bottom: 0; top: 14px;
-    background: rgba(0, 20, 170, 0.11);
-    border-top: 3px solid var(--wh-blue);
+  .sim-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
   }
-  .water-low {
-    position: absolute;
-    left: 0; right: 0; bottom: 0; top: 80px;
-    background: rgba(217, 119, 6, 0.12);
-    border-top: 3px dashed #D97706;
-  }
-  .ship-icon {
-    position: absolute;
-    left: 18px;
+  .sim-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
     font-size: 11px;
     font-weight: 800;
-    background: var(--wh-navy);
-    color: #fff;
-    padding: 3px 10px;
-    border-radius: 2px 2px 8px 8px;
-    z-index: 3;
+    letter-spacing: 0.45px;
+    background: #E8F0FE;
+    color: var(--wh-blue);
+    border: 1px solid #BFDBFE;
+    transition: all 0.25s ease;
   }
-  .rock-row {
-    display: flex;
-    gap: 5px;
-    position: relative;
-    z-index: 2;
+  .sim-status-pill .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--wh-blue);
+    box-shadow: 0 0 0 3px rgba(0, 20, 170, 0.16);
   }
-  .rock {
-    flex: 1;
-    background: #CBD5E1;
-    border: 1.5px solid #64748B;
-    border-radius: 6px;
-    padding: 5px 4px;
-    text-align: center;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: #1E293B;
-  }
-  .rock.exposed {
-    background: #FFE3E3;
-    border-color: var(--wh-red);
-    color: #9B1C1C;
-  }
-  .rock.warn {
+  .sim-status-pill.warn {
     background: #FEF3C7;
+    color: #B45309;
+    border-color: #F59E0B;
+  }
+  .sim-status-pill.warn .status-dot {
+    background: #F59E0B;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.24);
+  }
+  .sim-status-pill.danger {
+    background: #FEE2E2;
+    color: #B91C1C;
+    border-color: #EF4444;
+    animation: pulseDangerPill 1.3s infinite;
+  }
+  .sim-status-pill.danger .status-dot {
+    background: #DC2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.3);
+  }
+  .sim-status-pill.sco {
+    background: #DCFCE7;
+    color: #15803D;
+    border-color: #22C55E;
+  }
+  .sim-status-pill.sco .status-dot {
+    background: #16A34A;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.25);
+  }
+  @keyframes pulseDangerPill {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.34); }
+    50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+  }
+
+  .sim-metrics-mini {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .sim-metric-chip {
+    font-size: 11px;
+    color: var(--wh-muted);
+    background: var(--wh-surface);
+    border: 1px solid var(--wh-border);
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+  .sim-metric-chip strong { color: var(--wh-navy); font-weight: 800; }
+  .sim-metric-chip.cash strong { color: var(--wh-green); }
+
+  /* OCEAN VIEWPORT */
+  .ocean-viewport {
+    position: relative;
+    height: 300px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid #B6C7DF;
+    background: linear-gradient(180deg, #E8F1FF 0%, #F8FBFF 46%, #DBE8FA 100%);
+    user-select: none;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+  .ocean-viewport.state-warn {
+    border-color: #F59E0B;
+    background: linear-gradient(180deg, #FFF7E8 0%, #FFFDF7 42%, #FCEBD2 100%);
+  }
+  .ocean-viewport.state-danger {
+    border-color: #DC2626;
+    background: linear-gradient(180deg, #FFECEC 0%, #FFF7F7 40%, #FAD6D6 100%);
+  }
+  .ocean-viewport.state-sco {
+    border-color: #16A34A;
+    background: linear-gradient(180deg, #E8FBF0 0%, #F5FDF8 45%, #D9F2E4 100%);
+  }
+
+  /* DEPTH RULER */
+  .depth-ruler {
+    position: absolute;
+    left: 10px;
+    top: 14px;
+    bottom: 12px;
+    width: 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 7;
+    pointer-events: none;
+  }
+  .depth-tick {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: rgba(0, 16, 92, 0.48);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .depth-tick::before {
+    content: "";
+    width: 6px;
+    height: 1.5px;
+    background: rgba(0, 16, 92, 0.32);
+  }
+
+  /* SHIP RIG */
+  .ship-rig {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    width: 274px;
+    margin-left: -137px;
+    z-index: 5;
+    transition: top 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s ease;
+    pointer-events: none;
+  }
+  .ship-bobber {
+    animation: shipFloat 3.4s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  .ocean-viewport.state-danger .ship-bobber {
+    animation: shipShake 0.45s ease-in-out infinite;
+  }
+  @keyframes shipFloat {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(0.9deg); }
+  }
+  @keyframes shipShake {
+    0%, 100% { transform: translate(0px, 0px) rotate(-5.5deg); }
+    25% { transform: translate(-1.5px, 1px) rotate(-6.4deg); }
+    75% { transform: translate(1.5px, -0.5px) rotate(-4.8deg); }
+  }
+  .ship-impact-ring {
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: 176px;
+    height: 24px;
+    margin-left: -88px;
+    border-radius: 50%;
+    border: 2.5px solid #DC2626;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ocean-viewport.state-danger .ship-impact-ring {
+    animation: impactRipple 1.1s ease-out infinite;
+  }
+  @keyframes impactRipple {
+    0% { transform: scale(0.75); opacity: 0.9; }
+    100% { transform: scale(1.42); opacity: 0; }
+  }
+
+  /* ANIMATED WATER BODY */
+  .water-body {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 220px;
+    z-index: 3;
+    transition: height 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+    background: linear-gradient(180deg, rgba(0, 87, 184, 0.26) 0%, rgba(0, 20, 170, 0.44) 55%, rgba(0, 16, 92, 0.68) 100%);
+    pointer-events: none;
+  }
+  .ocean-viewport.state-warn .water-body {
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.24) 0%, rgba(0, 68, 168, 0.36) 55%, rgba(0, 16, 92, 0.56) 100%);
+  }
+  .ocean-viewport.state-danger .water-body {
+    background: linear-gradient(180deg, rgba(220, 38, 38, 0.26) 0%, rgba(153, 27, 27, 0.38) 55%, rgba(69, 10, 10, 0.52) 100%);
+  }
+  .ocean-viewport.state-sco .water-body {
+    background: linear-gradient(180deg, rgba(20, 122, 75, 0.22) 0%, rgba(0, 87, 184, 0.36) 60%, rgba(0, 16, 92, 0.56) 100%);
+  }
+
+  .wave-crest {
+    position: absolute;
+    left: 0;
+    top: -15px;
+    width: 200%;
+    height: 18px;
+    opacity: 0.85;
+    animation: waveDrift 6.5s linear infinite;
+  }
+  .wave-crest.back {
+    top: -11px;
+    opacity: 0.45;
+    animation: waveDrift 9.5s linear infinite reverse;
+  }
+  .water-front-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 220px;
+    height: 14px;
+    z-index: 6;
+    overflow: hidden;
+    pointer-events: none;
+    transition: bottom 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .water-front-line svg {
+    width: 200%;
+    height: 14px;
+    display: block;
+    animation: waveDrift 5.2s linear infinite;
+  }
+  @keyframes waveDrift {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* UNDERWATER REEFS / ROCKS LAYER */
+  .reef-field {
+    position: absolute;
+    left: 50px;
+    right: 16px;
+    bottom: 10px;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .reef-tier {
+    display: grid;
+    gap: 10px;
+  }
+  .reef-tier.t3 { grid-template-columns: repeat(3, 1fr); }
+  .reef-tier.t2 { grid-template-columns: repeat(2, 1fr); padding: 0 36px; }
+
+  .reef-rock {
+    position: relative;
+    padding: 10px 8px 8px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #E2EEFF;
+    background: linear-gradient(180deg, rgba(16, 42, 104, 0.62) 0%, rgba(10, 25, 68, 0.84) 100%);
+    border: 1.5px solid rgba(147, 197, 253, 0.35);
+    border-radius: 14px 18px 6px 6px;
+    box-shadow: inset 0 2px 6px rgba(255,255,255,0.12), 0 4px 10px rgba(0, 16, 92, 0.18);
+    transition: all 0.28s ease;
+    cursor: pointer;
+    backdrop-filter: blur(2px);
+  }
+  .reef-rock::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 24%;
+    right: 24%;
+    height: 7px;
+    background: inherit;
+    border-top: inherit;
+    border-left: inherit;
+    border-right: inherit;
+    clip-path: polygon(12% 100%, 38% 0%, 66% 18%, 88% 100%);
+    pointer-events: none;
+  }
+  .reef-rock:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+
+  /* ORANGE (WARNING / EXPOSED) */
+  .reef-rock.rock-orange {
+    color: #7C2D12;
+    background: linear-gradient(180deg, #FDE68A 0%, #F59E0B 100%);
     border-color: #D97706;
-    color: #92400E;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.58), inset 0 2px 4px rgba(255,255,255,0.55);
+  }
+
+  /* RED (CRITICAL / COLLISION) */
+  .reef-rock.rock-red {
+    color: #FFFFFF;
+    background: linear-gradient(180deg, #EF4444 0%, #B91C1C 100%);
+    border-color: #7F1D1D;
+    box-shadow: 0 0 18px rgba(220, 38, 38, 0.72), inset 0 2px 5px rgba(255,255,255,0.3);
+    animation: rockAlertGlow 1.15s ease-in-out infinite;
+  }
+  @keyframes rockAlertGlow {
+    0%, 100% { box-shadow: 0 0 12px rgba(220, 38, 38, 0.55); }
+    50% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.92); }
+  }
+
+  /* RESOLVED (SCO FIXED) */
+  .reef-rock.rock-solved {
+    color: #14532D;
+    background: linear-gradient(180deg, rgba(220, 252, 231, 0.88) 0%, rgba(187, 247, 208, 0.72) 100%);
+    border-color: #22C55E;
+    border-style: dashed;
+    box-shadow: none;
+    opacity: 0.72;
+    transform: scale(0.95);
+    text-decoration: line-through;
+    animation: none;
+  }
+  .reef-rock.rock-solved::before { opacity: 0; }
+
+  /* SLIDER CONTROL BAR */
+  .sim-controls {
+    background: var(--wh-surface);
+    border: 1px solid var(--wh-border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .sim-slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--wh-navy);
+  }
+  .sim-slider-pct {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--wh-blue);
+    background: #fff;
+    border: 1px solid var(--wh-border);
+    padding: 2px 9px;
+    border-radius: 4px;
+  }
+  .ship-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #0057B8 0%, #F59E0B 52%, #DC2626 100%);
+    outline: none;
+    cursor: pointer;
+  }
+  .ship-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 4px solid var(--wh-navy);
+    box-shadow: 0 2px 10px rgba(0, 16, 92, 0.35);
+    cursor: grab;
+    transition: transform 0.15s ease;
+  }
+  .ship-range::-webkit-slider-thumb:hover { transform: scale(1.12); }
+  .ship-range::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 4px solid var(--wh-navy);
+    box-shadow: 0 2px 10px rgba(0, 16, 92, 0.35);
+    cursor: grab;
+  }
+
+  .sim-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sim-presets-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sim-preset-btn {
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--wh-border);
+    background: #fff;
+    color: var(--wh-navy);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .sim-preset-btn:hover { border-color: var(--wh-blue); color: var(--wh-blue); }
+  .sim-preset-btn.active { background: var(--wh-blue); color: #fff; border-color: var(--wh-blue); }
+  .sim-preset-btn.warn-btn.active { background: #D97706; border-color: #D97706; color: #fff; }
+  .sim-preset-btn.danger-btn.active { background: #DC2626; border-color: #DC2626; color: #fff; }
+  .sim-preset-btn.sco-btn {
+    border-color: var(--wh-green);
+    color: var(--wh-green);
+    background: #F0FDF4;
+  }
+  .sim-preset-btn.sco-btn:hover, .sim-preset-btn.sco-btn.active {
+    background: var(--wh-green);
+    color: #fff;
+  }
+
+  /* RIGHT SIDE INSIGHT CARDS */
+  .sim-insights {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .phase-card {
+    border-radius: 8px;
+    padding: 13px 15px;
+    border: 1.5px solid var(--wh-border);
+    background: #FFFFFF;
+    transition: all 0.25s ease;
+    cursor: pointer;
+    opacity: 0.78;
+  }
+  .phase-card h4 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+  .phase-card p { font-size: 12px; line-height: 1.42; color: var(--wh-text); }
+  .phase-card.p-blue { background: #F0F6FF; border-color: #BFDBFE; }
+  .phase-card.p-blue h4 { color: var(--wh-blue); }
+  .phase-card.p-amber { background: #FFFBEB; border-color: #FDE68A; }
+  .phase-card.p-amber h4 { color: #B45309; }
+  .phase-card.p-green { background: #F0FDF4; border-color: #BBF7D0; }
+  .phase-card.p-green h4 { color: var(--wh-green); }
+
+  .phase-card.active-phase {
+    opacity: 1;
+    transform: translateX(-3px);
+    box-shadow: 0 6px 18px rgba(0, 16, 92, 0.11);
+    border-width: 2px;
+  }
+  .phase-card.p-blue.active-phase { border-color: var(--wh-blue); }
+  .phase-card.p-amber.active-phase { border-color: #D97706; }
+  .phase-card.p-green.active-phase { border-color: var(--wh-green); }
+
+  .sim-hint-note {
+    font-size: 11px;
+    color: var(--wh-muted);
+    background: var(--wh-surface);
+    border-left: 3px solid var(--wh-blue);
+    padding: 7px 10px;
+    border-radius: 0 4px 4px 0;
   }
 
   /* DOMINO FLOW */
@@ -1046,7 +1453,7 @@
 
   /* RESPONSIVE FOR FOLD 7 & TABLETS */
   @media (max-width: 900px) {
-    .grid-2, .grid-3, .grid-4, .ship-grid, .modal-body { grid-template-columns: 1fr; }
+    .grid-2, .grid-3, .grid-4, .sim-layout, .modal-body { grid-template-columns: 1fr; }
     .org-cols { grid-template-columns: 1fr 1fr; }
     .slide-header, .slide-body, .slide-footer { padding-left: 16px; padding-right: 16px; }
     .slide-title { font-size: 19px; }
@@ -1296,7 +1703,7 @@
     </div>
   </section>
 
-  <!-- SLIDE 03: SHIP & ROCKS -->
+  <!-- SLIDE 03: SHIP & ROCKS (INTERACTIVE) -->
   <section class="slide" data-slide-id="s3" data-num="03">
     <div class="slide-header">
       <div>
@@ -1310,50 +1717,159 @@
       </div>
     </div>
     <div class="slide-body">
-      <div class="ship-grid">
-        <div class="tank-card">
-          <h4 style="color:var(--wh-blue);" data-i18n="s3_diag_left_t"></h4>
-          <p style="font-size:12px;color:var(--wh-muted);" data-i18n="s3_diag_left_s"></p>
-          <div class="tank-box">
-            <div class="ship-icon" style="top:2px;" data-i18n="s3_ship_1"></div>
-            <div class="water-high"></div>
-            <div class="rock-row">
-              <div class="rock" data-i18n="s3_rock_1"></div>
-              <div class="rock" data-i18n="s3_rock_2"></div>
-              <div class="rock" data-i18n="s3_rock_3"></div>
+      <div class="sim-layout">
+        <!-- LEFT: INTERACTIVE OCEAN & WINKHAUS SHIP -->
+        <div class="sim-stage-card">
+          <div class="sim-top-bar">
+            <div id="simStatusPill" class="sim-status-pill">
+              <span class="status-dot"></span>
+              <span id="simStatusText"></span>
             </div>
-            <div class="rock-row">
-              <div class="rock" data-i18n="s3_rock_4"></div>
-              <div class="rock" data-i18n="s3_rock_5"></div>
-              <div class="rock" data-i18n="s3_rock_6"></div>
+            <div class="sim-metrics-mini">
+              <span class="sim-metric-chip"><span data-i18n="s3_sim_water_lbl"></span>: <strong id="simWaterVal">100%</strong></span>
+              <span class="sim-metric-chip cash"><span data-i18n="s3_sim_cash_lbl"></span>: <strong id="simCashVal">0%</strong></span>
+              <span class="sim-metric-chip"><span data-i18n="s3_sim_risk_lbl"></span>: <strong id="simRiskVal">0 / 8</strong></span>
             </div>
-            <div class="rock-row">
-              <div class="rock" data-i18n="s3_rock_7"></div>
-              <div class="rock" data-i18n="s3_rock_8"></div>
+          </div>
+
+          <div id="oceanViewport" class="ocean-viewport">
+            <div class="depth-ruler" aria-hidden="true">
+              <span class="depth-tick">100%</span>
+              <span class="depth-tick">75%</span>
+              <span class="depth-tick">50%</span>
+              <span class="depth-tick">25%</span>
+              <span class="depth-tick">0%</span>
+            </div>
+
+            <!-- MODERN VECTOR WINKHAUS SHIP -->
+            <div id="shipRig" class="ship-rig">
+              <div class="ship-bobber">
+                <svg viewBox="0 0 300 104" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" aria-label="Winkhaus Ship">
+                  <defs>
+                    <linearGradient id="whHullGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#001B8C"/>
+                      <stop offset="68%" stop-color="#00105C"/>
+                      <stop offset="100%" stop-color="#000A3D"/>
+                    </linearGradient>
+                    <linearGradient id="whDeckGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#FFFFFF"/>
+                      <stop offset="100%" stop-color="#DCE7F7"/>
+                    </linearGradient>
+                    <filter id="shipShadow" x="-10%" y="-10%" width="120%" height="130%">
+                      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#00105C" flood-opacity="0.28"/>
+                    </filter>
+                  </defs>
+                  <g filter="url(#shipShadow)">
+                    <!-- Radar mast & funnel -->
+                    <rect x="64" y="10" width="4" height="18" rx="1" fill="#00105C"/>
+                    <line x1="58" y1="14" x2="74" y2="14" stroke="#0057B8" stroke-width="2" stroke-linecap="round"/>
+                    <rect x="40" y="16" width="14" height="20" rx="2" fill="#0014AA"/>
+                    <rect x="40" y="20" width="14" height="4" fill="#FFFFFF"/>
+
+                    <!-- Modern Bridge / Superstructure -->
+                    <path d="M36 52 L36 30 L82 30 L90 52 Z" fill="url(#whDeckGrad)" stroke="#0014AA" stroke-width="1.5"/>
+                    <!-- Bridge windows -->
+                    <rect x="44" y="34" width="10" height="6" rx="1.5" fill="#0057B8"/>
+                    <rect x="57" y="34" width="10" height="6" rx="1.5" fill="#0057B8"/>
+                    <rect x="70" y="34" width="11" height="6" rx="1.5" fill="#0057B8"/>
+                    <rect x="44" y="43" width="38" height="3" rx="1.5" fill="#94B5E8"/>
+
+                    <!-- Cargo Containers -->
+                    <rect x="98" y="35" width="34" height="17" rx="2" fill="#0057B8" stroke="#FFFFFF" stroke-width="1"/>
+                    <rect x="134" y="35" width="34" height="17" rx="2" fill="#0014AA" stroke="#FFFFFF" stroke-width="1"/>
+                    <rect x="170" y="35" width="34" height="17" rx="2" fill="#2563EB" stroke="#FFFFFF" stroke-width="1"/>
+                    <rect x="206" y="38" width="28" height="14" rx="2" fill="#64748B" stroke="#FFFFFF" stroke-width="1"/>
+                    <!-- Upper container tier -->
+                    <rect x="112" y="21" width="32" height="14" rx="2" fill="#1D4ED8" stroke="#FFFFFF" stroke-width="1"/>
+                    <rect x="146" y="21" width="34" height="14" rx="2" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="1"/>
+                    <rect x="182" y="24" width="24" height="11" rx="2" fill="#0014AA" stroke="#FFFFFF" stroke-width="1"/>
+
+                    <!-- Main Ship Hull -->
+                    <path d="M16 52 L286 52 L262 86 C258 91 251 94 242 94 L46 94 C36 94 29 90 25 83 Z" fill="url(#whHullGrad)"/>
+                    <!-- Metallic waterline accent -->
+                    <path d="M22 57 L281 57" stroke="#60A5FA" stroke-width="2" stroke-opacity="0.7"/>
+                    <path d="M32 86 L260 86" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.35"/>
+
+                    <!-- Status beacon on bow -->
+                    <circle id="shipBeacon" cx="268" cy="60" r="4" fill="#38BDF8"/>
+
+                    <!-- BOLD WINKHAUS BRAND MARK IN CENTER OF HULL -->
+                    <text x="148" y="79" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="900" letter-spacing="4.2">WINKHAUS</text>
+                  </g>
+                </svg>
+              </div>
+              <div class="ship-impact-ring"></div>
+            </div>
+
+            <!-- ANIMATED WATER LAYER -->
+            <div id="waterBody" class="water-body">
+              <svg class="wave-crest back" viewBox="0 0 1200 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,12 C100,2 200,22 300,12 C400,2 500,22 600,12 C700,2 800,22 900,12 C1000,2 1100,22 1200,12 L1200,24 L0,24 Z" fill="rgba(0, 87, 184, 0.5)"/>
+              </svg>
+              <svg class="wave-crest" viewBox="0 0 1200 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,14 C120,24 180,2 300,14 C420,24 480,2 600,14 C720,24 780,2 900,14 C1020,24 1080,2 1200,14 L1200,24 L0,24 Z" fill="rgba(0, 87, 184, 0.42)"/>
+              </svg>
+            </div>
+
+            <!-- FRONT WATER SHIMMER CREST OVER HULL -->
+            <div id="waterFrontLine" class="water-front-line" aria-hidden="true">
+              <svg viewBox="0 0 1200 18" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,10 C100,18 200,2 300,10 C400,18 500,2 600,10 C700,18 800,2 900,10 C1000,18 1100,2 1200,10 L1200,18 L0,18 Z" fill="rgba(255, 255, 255, 0.34)"/>
+              </svg>
+            </div>
+
+            <!-- 3-TIER INTERACTIVE PROBLEM REEFS -->
+            <div class="reef-field">
+              <div class="reef-tier t3">
+                <div class="reef-rock" data-rock-id="r1" data-tier="1" onclick="toggleRockSolved('r1')" data-i18n="s3_rock_1"></div>
+                <div class="reef-rock" data-rock-id="r2" data-tier="1" onclick="toggleRockSolved('r2')" data-i18n="s3_rock_2"></div>
+                <div class="reef-rock" data-rock-id="r3" data-tier="1" onclick="toggleRockSolved('r3')" data-i18n="s3_rock_3"></div>
+              </div>
+              <div class="reef-tier t3">
+                <div class="reef-rock" data-rock-id="r4" data-tier="2" onclick="toggleRockSolved('r4')" data-i18n="s3_rock_4"></div>
+                <div class="reef-rock" data-rock-id="r5" data-tier="2" onclick="toggleRockSolved('r5')" data-i18n="s3_rock_5"></div>
+                <div class="reef-rock" data-rock-id="r6" data-tier="2" onclick="toggleRockSolved('r6')" data-i18n="s3_rock_6"></div>
+              </div>
+              <div class="reef-tier t2">
+                <div class="reef-rock" data-rock-id="r7" data-tier="3" onclick="toggleRockSolved('r7')" data-i18n="s3_rock_7"></div>
+                <div class="reef-rock" data-rock-id="r8" data-tier="3" onclick="toggleRockSolved('r8')" data-i18n="s3_rock_8"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SLIDER & PRESETS -->
+          <div class="sim-controls no-print">
+            <div class="sim-slider-header">
+              <span data-i18n="s3_sim_slider_lbl"></span>
+              <span id="shipDropPct" class="sim-slider-pct">0%</span>
+            </div>
+            <input id="shipSlider" class="ship-range" type="range" min="0" max="100" step="1" value="0" oninput="onShipSliderInput(this.value)">
+            <div class="sim-presets">
+              <div class="sim-presets-left">
+                <button type="button" id="presetShip0" class="sim-preset-btn active" onclick="setShipPreset(0, false)" data-i18n="s3_btn_state1"></button>
+                <button type="button" id="presetShip50" class="sim-preset-btn warn-btn" onclick="setShipPreset(50, false)" data-i18n="s3_btn_state2"></button>
+                <button type="button" id="presetShip88" class="sim-preset-btn danger-btn" onclick="setShipPreset(88, false)" data-i18n="s3_btn_state3"></button>
+              </div>
+              <button type="button" id="btnToggleSolveRocks" class="sim-preset-btn sco-btn" onclick="toggleAllRocksSCO()" data-i18n="s3_btn_solve"></button>
             </div>
           </div>
         </div>
-        <div class="tank-card">
-          <h4 style="color:var(--wh-amber);" data-i18n="s3_diag_right_t"></h4>
-          <p style="font-size:12px;color:var(--wh-muted);" data-i18n="s3_diag_right_s"></p>
-          <div class="tank-box">
-            <div class="ship-icon" style="top:54px; left:auto; right:18px; background:#B45309;" data-i18n="s3_ship_2"></div>
-            <div class="water-low"></div>
-            <div class="rock-row">
-              <div class="rock exposed" data-i18n="s3_rock_1"></div>
-              <div class="rock exposed" data-i18n="s3_rock_2"></div>
-              <div class="rock exposed" data-i18n="s3_rock_3"></div>
-            </div>
-            <div class="rock-row">
-              <div class="rock warn" data-i18n="s3_rock_4"></div>
-              <div class="rock warn" data-i18n="s3_rock_5"></div>
-              <div class="rock warn" data-i18n="s3_rock_6"></div>
-            </div>
-            <div class="rock-row">
-              <div class="rock" data-i18n="s3_rock_7"></div>
-              <div class="rock" data-i18n="s3_rock_8"></div>
-            </div>
+
+        <!-- RIGHT: LIVE EXECUTIVE PHASE CARDS -->
+        <div class="sim-insights">
+          <div id="phaseCard1" class="phase-card p-blue active-phase" onclick="setShipPreset(0, false)">
+            <h4 data-i18n="s3_card1_t"></h4>
+            <p data-i18n="s3_card1_d"></p>
           </div>
+          <div id="phaseCard2" class="phase-card p-amber" onclick="setShipPreset(50, false)">
+            <h4 data-i18n="s3_card2_t"></h4>
+            <p data-i18n="s3_card2_d"></p>
+          </div>
+          <div id="phaseCard3" class="phase-card p-green" onclick="setShipPreset(80, true)">
+            <h4 data-i18n="s3_card3_t"></h4>
+            <p data-i18n="s3_card3_d"></p>
+          </div>
+          <div class="sim-hint-note no-print" data-i18n="s3_click_hint"></div>
         </div>
       </div>
 
@@ -1867,7 +2383,7 @@
 <div id="toastMsg" class="toast-msg no-print"></div>
 
 <script id="app-data-script">
-const DEFAULT_I18N = {"pl": {"brand_tagline": "Partner w sukcesie naszych klientów", "brand_unit": "Winkhaus Polska Sp. z o.o. - Rydzyna", "nav_prev": "Wstecz", "nav_next": "Dalej", "btn_edit": "Edytuj PL / DE", "btn_edit_active": "Zakończ edycję", "btn_logo": "Wgraj logo", "btn_save_html": "Zapisz HTML", "btn_pdf": "Drukuj / PDF", "btn_telgte": "PDF dla Telgte (DE)", "btn_slides_mgr": "Slajdy", "btn_reset": "Przywróć oryginał", "btn_reset_logo": "Domyślne logo WH", "modal_edit_title": "Edycja dwujęzyczna (PL / DE)", "modal_pl_label": "Wersja polska (PL)", "modal_de_label": "Wersja niemiecka (DE)", "modal_cancel": "Anuluj", "modal_apply": "Zastosuj zmiany", "stealth_plan_a": "Plan A", "stealth_plan_b": "Plan B", "stealth_hide": "Ukryj slajdy finansowe", "s1_kicker": "01 / ARCHITEKTURA ROLI I STRUKTURY", "s1_title": "IST i SOLL - Od roli wdrożeniowej do podwójnego mandatu", "s1_sub": "Wyraźne oddzielenie okresu obserwacji w 2026 roku od pełnej odpowiedzialności liniowej i procesowej od 1 stycznia 2027 roku.", "s1_ist_badge": "IST 2026 - STAN OBECNY", "s1_ist_role": "Zastępca Kierownika Logistyki", "s1_soll_badge": "SOLL 2027 - 2028 - ARCHITEKTURA DOCELOWA", "s1_soll_role": "Kierownik Logistyki oraz Pełnomocnik Zarządu ds. Supply Chain Operations", "s1_f1_title": "Filar 1 - Odpowiedzialność liniowa (Logistikleiter)", "s1_f2_title": "Filar 2 - Mandat sztabowy (Sonderbeauftragter SCO)", "s2_kicker": "02 / STRUKTURA ORGANIZACYJNA I PODSTAWY PRAWNE", "s2_title": "Docelowy organigram i ramy prawne w Polsce i Niemczech", "s2_sub": "Zielone obszary pokazują jeden ciągły proces łańcucha dostaw rozbity dziś między cztery piony podległości.", "org_gf": "Prezes Zarządu (Geschäftsführer)\nJ. Rodzki", "org_bhp": "BHP (Arbeitssicherheit)\nM. Zalesińska", "org_asst": "Asystentka (Assistentin)\nI. Sokołowska", "org_sonder": "Pełnomocnik Zarządu (Sonderbeauftragter)\nSupply Chain Operations\nP. Szuchmilski-Biskupski", "org_hr": "Kierownik HR - P. Karaś", "org_ctrl": "Controlling - S. Pieloch", "org_fin": "Finanse - M. Fila", "org_qm": "Jakość - R. Wójcik", "org_eink": "Zakupy - A. Mańczak", "org_tb": "Doradztwo Techn. - J. Grzeskowiak", "org_db": "Bazy danych", "org_fc": "Planowanie Forecast", "org_exp": "Eksport - B. Jarecki", "org_log": "Kierownik Logistyki\nP. Szuchmilski-Biskupski", "org_prod": "Produkcja - S. Kauch", "org_fl": "Magazyn Produkcji - M. Kaczmarek", "org_mech": "Główny Mechanik - K. Turkowiak", "org_vl": "Magazyn Wysyłkowy - P. Korsak", "org_ppd": "Planowanie Produkcji i Dyspozycja", "org_vtr": "Dyrektor Sprzedaży PL - K. Ratajczak", "org_fti": "Obsługa Klienta FT - P. Jaworska", "org_fta": "Sprzedaż terenowa FT / ZO", "org_mkt": "Marketing - K. Mendyka-Waszkowiak", "org_entw": "Dyrektor Rozwoju - M. Matella", "org_it": "IT i WH Okna", "s2_leg1_t": "Unia personalna (PL i DE)", "s2_leg1_d": "Polski Kodeks pracy oraz niemiecka praktyka wprost dopuszczają łączenie roli liniowej i sztabowej (Personalunion). Oba stanowiska raportują do Prezesa, więc nie ma konfliktu interesów.", "s2_leg2_t": "Brak formalności w KRS", "s2_leg2_d": "Funkcja nie wymaga wpisu do KRS ani zmian w umowie spółki. Wystarczy aneks do umowy o pracę z podwójnym zakresem obowiązków oraz zarządzenie wewnętrzne Prezesa dla kadry kierowniczej.", "s2_leg3_t": "Zero konfliktów w 2027 roku", "s2_leg3_d": "W 2027 roku żaden kierownik nie traci podległości personalnej. Mandat daje uprawnienia merytoryczne - wgląd w dane SAP, audyt styków, prowadzenie zespołów roboczych i eskalację do Zarządu.", "s3_kicker": "03 / FILOZOFIA ZARZĄDZANIA ZAPASAMI", "s3_title": "Statek i skały - jak wysokie zapasy ukrywają błędy procesowe", "s3_sub": "Wysoki poziom zapasów zamraża gotówkę i przykrywa prawdziwe przyczyny opóźnień. Kontrolowane obniżanie poziomu wody pozwala usuwać skały bez rozbijania produkcji.", "s3_diag_left_t": "Wysoki poziom wody (Nadwyżki)", "s3_diag_left_s": "Kosztowne bufory maskują realne słabości zakładu", "s3_diag_right_t": "Obniżanie poziomu (Kontrola)", "s3_diag_right_s": "Problemy wychodzą na jaw i zostają trwale usunięte", "s3_ship_1": "WINKHAUS PRODUKCJA", "s3_ship_2": "KONTROLA PROCESU", "s3_rock_1": "Braki i odpady", "s3_rock_2": "Niestabilne procesy", "s3_rock_3": "Awarie", "s3_rock_4": "Jakość danych", "s3_rock_5": "Komunikacja", "s3_rock_6": "Transport i KLT", "s3_rock_7": "Słabe planowanie", "s3_rock_8": "Brak standardów", "s3_proof_title": "Sprawdzona praktyka przeniesiona z przemysłu niemieckiego", "s3_p1_val": "< 20 mln EUR", "s3_p1_lbl": "Utrzymany limit zapasów w Phoenix Contact mimo ponad 35% wzrostu sprzedaży (rotacja > 3,0x).", "s3_p2_val": "-1,7 mln EUR", "s3_p2_lbl": "Obniżenie wartości punktu zamówienia na 15 topowych detalach przez skrócenie czasu dostaw ze 120 do 30 dni.", "s3_p3_val": "600,6 godz.", "s3_p3_lbl": "Tyle postojów pras kosztowały w PTM same nieuporządkowane wymiany pojemników - bezpośrednia analogia do naszych KLT.", "s4_kicker": "04 / BIEŻĄCY TEMAT Z NARADY W RYDZYNIE", "s4_title": "0-Dreher i wysokie stany magazynowe - od diagnozy do gotówki", "s4_sub": "Martwe zapasy bez rotacji blokują jednocześnie kapitał obrotowy, miejsca paletowe w magazynie wysokiego składowania oraz rotujące skrzynki KLT.", "s4_c1_t": "1. Skąd biorą się 0-Drehery", "s4_c1_d": "Przeszacowane prognozy bez weryfikacji, brak powiązania cyklu życia produktu ze stanem w SAP oraz ręczne zamówienia oparte na wyczuciu zamiast na twardych parametrach.", "s4_c2_t": "2. Podwójna strata dla zakładu", "s4_c2_d": "Zamrożona gotówka w magazynie to tylko połowa kosztu. Druga połowa to skrzynki KLT 6421 uwięzione pod wolnorotującym towarem zamiast pracować na liniach.", "s4_c3_t": "3. Plan naprawy na 2027 rok", "s4_c3_d": "Natychmiastowa blokada narastania nowych martwych pozycji, wdrożenie reguł ABCD (Dispo-Handbuch) oraz miesięczny przegląd z produkcją, zakupami i sprzedażą.", "s4_step_title": "Trzystopniowa procedura czyszczenia zapasów (Standard SCO)", "s4_st1_t": "Krok 1 - Kwarantanna i klasyfikacja", "s4_st1_d": "Podział zapasów powyżej 12 miesięcy bez ruchu na trzy koszyki - do upłynnienia przez sprzedaż, do przerobu na produkcji lub do kontrolowanej utylizacji.", "s4_st2_t": "Krok 2 - Porządek parametrów SAP", "s4_st2_d": "Weryfikacja minimalnych wielkości partii, zapasów bezpieczeństwa (SB) i czasów dostaw (WBZ) dla artykułów A i B.", "s4_st3_t": "Krok 3 - Uwolnienie pojemników KLT", "s4_st3_d": "Przepakowanie zablokowanych 0-Dreherów ze skrzynek KLT 6421 w opakowania jednorazowe i natychmiastowy zwrot nośników do obiegu.", "s5_kicker": "05 / FORECAST I EFEKT DOMINA", "s5_title": "Błędy prognozowania uderzają w każdy pion po kolei", "s5_sub": "Żaden pojedynczy kierownik działu nie rozwiąże problemu Forecastu sam, ponieważ skutki błędnej prognozy płacą zupełnie inne działy na końcu łańcucha.", "s5_n1": "Forecast\n(Doradztwo / Sprzedaż)", "s5_n2": "Zakupy\n(A. Mańczak)", "s5_n3": "Dyspozycja i Planowanie\n(Pion Produkcji)", "s5_n4": "Magazyny\n(M. Kaczmarek / P. Korsak)", "s5_n5": "Obsługa Klienta\n(P. Jaworska / Eksport)", "s5_n6": "Transport i KLT\n(Logistyka)", "s5_case1_t": "Skutek zaniżonego Forecastu (Pusty magazyn)", "s5_case1_d": "Nagłe skoki popytu (przykład z Phoenix Contact - prognoza 622 szt. przy realnym odbiorze 11.375 szt., czyli +1.728%) wymuszają drogie transporty ekspresowe, przezbrojenia maszyn i niezadowolenie klientów.", "s5_case2_t": "Skutek zawyżonego Forecastu (Martwy kapitał)", "s5_case2_d": "Nierealne prognozy sprzedaży (przykład kabli z nadwyżką 780.000 m ponad realny pobór) tworzą wprost 0-Drehery, przepełniają regały i drenują płynność finansową spółki.", "s5_box_t": "Rola Pełnomocnika Zarządu w procesie Forecastu", "s5_box_d": "Wprowadzenie comiesięcznej weryfikacji realności prognoz (Plausibilisierung) z udziałem sprzedaży, planowania i zakupów oraz jasnych reguł zamrożenia planu (Frozen Zone).", "s6_kicker": "06 / OBSZAR NAJWYŻSZEGO RYZYKA OPERACYJNEGO", "s6_title": "Opakowania KLT - tykająca bomba i zmiana reguł gry w 2027 roku", "s6_sub": "Utrata kontroli nad obiegiem skrzynek KLT 6421 i 4321 zagraża ciągłości produkcji. Czas skończyć z finansowaniem darmowych buforów magazynowych u kontrahentów.", "s6_kpi1_v": "> 6.000 szt.", "s6_kpi1_l": "Ubytek pojemników KLT w ciągu ostatnich 17 miesięcy", "s6_kpi2_v": "min. 7 razy", "s6_kpi2_l": "Krytyczne braki dużych KLT 6421 (styczeń - październik 2026)", "s6_kpi3_v": "TOP 10", "s6_kpi3_l": "Wizyty u największych klientów w kwietniu i maju 2027 roku", "s6_left_t": "Diagnoza problemu (Dlaczego to pęka)", "s6_right_t": "Plan naprawczy 2027 (Uzgodniony wstępnie z K. Ratajczakiem)", "s7_kicker": "07 / INTERAKTYWNY KALKULATOR KOSZTÓW I AUTOMATYZACJI", "s7_title": "Ile kosztuje nas ręczna praca i jaki zwrot daje cyfryzacja", "s7_sub": "Narzędzie przelicza realny koszt powtarzalnych czynności ręcznych w sześciu obszarach łańcucha dostaw. Parametry można dowolnie zmieniać na żywo podczas spotkania.", "s7_tab_log": "Logistyka", "s7_tab_cs": "Obsługa Klienta Eksport", "s7_tab_tr": "Transport", "s7_tab_wh": "Magazyny", "s7_tab_pp": "Planowanie Produkcji", "s7_tab_disp": "Dyspozycja", "s7_tab_all": "RAZEM (Podsumowanie)", "s7_lbl_emp": "Liczba pracowników w obszarze", "s7_lbl_hrs": "Godziny pracy ręcznej dziennie / osobę", "s7_lbl_rate": "Koszt godziny pracodawcy (PLN)", "s7_lbl_auto": "Potencjał automatyzacji (%)", "s7_lbl_days": "Dni robocze w roku", "s7_lbl_inv": "Szacowany koszt wdrożenia narzędzi (PLN)", "s7_kpi_cost": "Roczny koszt pracy ręcznej", "s7_kpi_save": "Potencjał oszczędności rocznie", "s7_kpi_fte": "Uwolniony czas (etaty FTE)", "s7_kpi_roi": "Zwrot z inwestycji (ROI)", "s7_kpi_hrs": "Godziny ręczne rocznie", "s7_btn_csv": "Eksportuj wynik do CSV", "s7_wow_t": "Wartość dodana - szybkie aplikacje bez czekania na centralne IT", "s7_wow_d": "Ten ekran jest działającym dowodem kompetencji cyfrowych. Potrafię samodzielnie budować lekkie, bezpieczne aplikacje offline dla procesów Winkhaus (kokpity 0-Dreherów, formularze wizyt KLT, plany urlopowe i matryce kompetencji) bez kosztów zewnętrznych agencji.", "s8_kicker": "08 / METODYKA PRZEGLĄDU PROCESÓW (WERSJA SOFT)", "s8_title": "Diagnoza operacyjna End-to-End bez wywoływania tarć", "s8_sub": "Oparta na sprawdzonej 8-stopniowej matrycy z Phoenix Contact. Zamiast słowa „audyt” i szukania winnych prowadzimy krótkie sesje robocze na stykach między działami (60 - 90 min).", "s8_m1_t": "01 / Forecast", "s8_m1_d": "Jakość prognoz, terminowość korekt, poprawność wywołań EDI.", "s8_m2_t": "02 / Listy materiałowe", "s8_m2_d": "Błędy struktur BOM, braki indeksów w ERP, brak sterowania cyklem życia.", "s8_m3_t": "03 / Dane podstawowe zakupów", "s8_m3_d": "Rozbieżności między czasem dostawy w SAP a rzeczywistością (PLAN vs IST).", "s8_m4_t": "04 / Parametry dyspozycji", "s8_m4_d": "Zapas bezpieczeństwa (SB), optymalne wielkości partii (EOQ), reguły ABCD.", "s8_m5_t": "05 / Dyspozycja", "s8_m5_d": "Brakujące potwierdzenia zleceń (AB), lista braków, nadwyżki i niedobory.", "s8_m6_t": "06 / Dostawcy", "s8_m6_d": "Wąskie gardła mocy, zbyt długie terminy, ręczne generowanie zamówień.", "s8_m7_t": "07 / Produkcja", "s8_m7_d": "Aktualność czasów produkcji i przezbrojeń, przesunięcia między zakładami.", "s8_m8_t": "08 / Magazyn", "s8_m8_d": "Jasny podział MTO / MTS, czyszczenie 0-Dreherów, terminy dla klientów.", "s8_foot_t": "Zasada współpracy z kierownikami działów", "s8_foot_d": "Szczepan Kauch zyskuje stabilniejszy plan i wolne KLT, Krzysztof Ratajczak wsparcie u Top 10 klientów, a Zarząd jeden spójny obraz zamiast czterech rozbieżnych raportów.", "s9_kicker": "09 / BEZPIECZEŃSTWO CELNE I AKTYWNA REKRUTACJA", "s9_title": "Most bezpieczeństwa Gerlach i cel stały - Główny Specjalista ds. Celnych", "s9_sub": "Centrala w Telgte traktuje agencję zewnętrzną wyłącznie jako okres przejściowy. Łączymy pełną ochronę AEO od 1 stycznia z aktywnym poszukiwaniem pracownika na stałe.", "s9_p1_badge": "FUNDAMENT OPERACYJNY", "s9_p1_t": "Zespół w Rydzynie i status AEO", "s9_p2_badge": "OKRES PRZEJŚCIOWY (TELGTE)", "s9_p2_t": "Most bezpieczeństwa - Gerlach Poznań", "s9_p3_badge": "CEL DOCELOWY 2027", "s9_p3_t": "Rekrutacja Głównego Specjalisty", "s10_kicker": "10 / MAPA DROGOWA 2027 - 2028 I ARGUMENTY DLA TELGTE", "s10_title": "Harmonogram działań do 2028 roku oraz pakiet argumentów dla centrali", "s10_sub": "Konkretny kalendarz na pierwsze 100 dni i kolejne etapy aż do budowy działu Supply Chain Operations, wpisany w wartości grupy Winkhaus.", "s10_q1_t": "I - II kwartał 2027 (Pierwsze 100 dni)", "s10_q1_d": "Przejęcie działu logistyki, praca pod osłoną mostu Gerlach, aktywny direct search celnika, blokada 0-Dreherów oraz wiosenny objazd Top 10 klientów w sprawie nowych zasad KLT.", "s10_q2_t": "III - IV kwartał 2027 (Porządek i dane)", "s10_q2_d": "Wdrożenie Głównego Specjalisty ds. Celnych, raport z miękkiego Przeglądu Procesów (8 obszarów), czyszczenie danych SAP pod migrację S/4HANA i GTS, start pierwszych automatyzacji.", "s10_q3_t": "Rok 2028 (Wizja docelowa SCO)", "s10_q3_d": "Formalne utworzenie działu Supply Chain Operations w Rydzynie, stopniowe spięcie magazynów, dyspozycji i zakupów pod wspólną strategią oraz przegląd ścieżki na Dyrektora SCO.", "s10_tel_title": "Amunicja dla Prezesa na konsultacje z centralą w Telgte (M. Garthe i Zarząd)", "s10_t1_t": "Bezpieczeństwo (AEO i cło)", "s10_t1_d": "100% ciągłości po odejściu Sławomira Fórmanowskiego - niemiecki na poziomie zarządczym, most Gerlach i aktywna rekrutacja celnika.", "s10_t2_t": "Gotowość pod SAP S/4HANA", "s10_t2_d": "Przegląd z metodyki Phoenix czyści dane podstawowe, Forecast i 0-Drehery przed migracją - do nowego systemu nie wejdą stare błędy.", "s10_t3_t": "Odpowiedzialność za kapitał", "s10_t3_d": "Zatrzymanie wycieku skrzynek KLT 6421 i zamrożonych zapasów bez wydawania kilkudziesięciu tysięcy euro na zewnętrznych konsultantów.", "s10_t4_t": "Innowacje i jeden punkt kontaktu", "s10_t4_d": "Własne narzędzia cyfrowe dla zakładu oraz jeden silny partner w Rydzynie rozmawiający z Telgte językiem faktów (Zahlen, Daten, Fakten).", "s11a_kicker": "WARUNKI WSPÓŁPRACY 2027 - WARIANT PODSTAWOWY", "s11a_title": "Wycena podwójnego mandatu - Pakiet Plan A", "s11a_sub": "Propozycja adekwatna do połączenia funkcji liniowej Logistikleiter, mandatu Pełnomocnika Zarządu SCO oraz doświadczenia dyrektorskiego z rynku niemieckiego.", "s11a_fix_t": "Wynagrodzenie zasadnicze", "s11a_fix_v": "26.000 zł brutto", "s11a_fix_d": "Miesięcznie od 01.01.2027 za pełną odpowiedzialność za zespół, politykę celną oraz rolę Pełnomocnika Zarządu SCO.", "s11a_var_t": "Premia roczna (Zielvereinbarung)", "s11a_var_v": "15% podstawy rocznej", "s11a_var_d": "Powiązana z twardymi celami na 2027 rok (bezpieczeństwo AEO i rekrutacja, opanowanie KLT, redukcja 0-Dreherów). Do uzgodnienia relacja wobec obecnych premii.", "s11a_car_t": "Samochód służbowy (Narzędzie pracy)", "s11a_car_step1_btn": "Takt 1 - Pula po poprzedniku", "s11a_car_step2_btn": "Takt 2 - Auto roczne (Jahreswagen)", "s11a_car_v1": "Przejęcie auta od 01.01.2027", "s11a_car_d1": "Naturalna kontynuacja narzędzia pracy na stanowisku szefa logistyki oraz w ramach roli Pełnomocnika Zarządu ds. SCO.", "s11a_car_v2": "Pragmatyczna opcja - Auto roczne (Jahreswagen)", "s11a_car_d2": "Jeśli brak auta w bieżącej puli - wybieramy samochód roczny z małym przebiegiem. Niższa rata leasingowa (bez utraty wartości z 1. roku), lepsze wyposażenie i szybka dostępność.", "s11a_car_just_t": "Twarde uzasadnienie biznesowe wyjazdów w 2027 roku", "s11a_roi_t": "Rachunek biznesowy dla spółki", "s11a_roi_d": "Zabezpieczenie puli 6.000+ skrzynek KLT, uwolnienie gotówki z 0-Dreherów, oszczędność prowizji rekrutacyjnej oraz automatyzacja pracy ręcznej wielokrotnie pokrywają różnicę w koszcie etatu i leasingu.", "s11b_kicker": "WARUNKI WSPÓŁPRACY 2027 - WARIANT ALTERNATYWNY", "s11b_title": "Rozwiązanie kompromisowe bez floty w 2027 roku - Plan B", "s11b_sub": "Jeśli polityka budżetowa na 2027 rok wyklucza pozyskanie samochodu służbowego, proponuję czysty model kompensacji finansowej z pisemną gwarancją floty na 2028 rok.", "s11b_fix_t": "Wynagrodzenie zasadnicze (z kompensatą)", "s11b_fix_v": "27.000 zł brutto", "s11b_fix_d": "Przedział 26.500 - 27.500 zł brutto miesięcznie od 01.01.2027 - wyższa podstawa rekompensuje brak samochodu służbowego w pierwszym roku.", "s11b_var_t": "Premia roczna (Zielvereinbarung)", "s11b_var_v": "15% podstawy rocznej", "s11b_var_d": "Oparta na mierzalnych wynikach 2027 roku (AEO i rekrutacja celnika, pętla KLT i wizyty u Top 10 klientów, plan redukcji 0-Dreherów).", "s11b_car_t": "Pisemna gwarancja floty i ścieżki 2028", "s11b_car_v": "Auto służbowe od 01.01.2028", "s11b_car_d": "Wpisanie w aneksie gwarancji przyznania samochodu służbowego od stycznia 2028 roku oraz formalnego przeglądu awansu na Dyrektora SCO.", "s11b_trav_t": "Zasady podróży służbowych w 2027 roku", "s11b_trav_d": "Na czas 2027 roku wyjazdy do Telgte oraz wiosenny objazd Top 10 klientów realizowane w oparciu o jasne zasady korzystania z aut pulowych spółki lub pełny zwrot kosztów delegacji.", "btn_add_item": "+ Dodaj pozycję", "modal_add_title": "Nowa pozycja na liście (PL / DE)", "confirm_del_item": "Usunąć tę pozycję z listy w obu językach?", "s0_kicker": "ARCHITEKTURA ROLI I STRUKTURY  /  WINKHAUS POLSKA", "s0_title": "Od roli wdrożeniowej\ndo podwójnego mandatu", "s0_sub1": "Strategia transformacji logistyki i Supply Chain Operations (2027 - 2028)", "s0_sub2": "Przejście od okresu obserwacji w 2026 r. do pełnej odpowiedzialności liniowej i procesowej od 1 stycznia 2027 r.", "s0_role_mid": "Kierownik Logistyki oraz Pełnomocnik Zarządu ds. Supply Chain Operations (SCO)", "s0_author": "Peter Szuchmilski-Biskupski", "s0_author_role": "Kierownik Logistyki oraz Pełnomocnik Zarządu ds. Supply Chain Operations", "s0_author_loc": "Winkhaus Polska Sp. z o.o. - Rydzyna", "s7_btn_zero_dept": "Wyzeruj ten dział (0)", "s7_btn_zero_all": "Wyzeruj wszystkie działy", "s7_btn_reset_calc": "Przywróć wartości startowe", "btn_load_html": "Wczytaj zapis", "toast_loaded": "Wczytano zapisane zmiany z pliku", "toast_saved": "Zapisano plik HTML z Twoimi zmianami", "toast_load_err": "Nie udało się odczytać zapisu z tego pliku. Wybierz plik HTML zapisany z tej prezentacji.", "s11_title": "Dziękuję za uwagę", "s11_brand": "Winkhaus.", "s11_sub": "Zapraszam do dyskusji i omówienia kolejnych kroków na 2027 rok.", "s11_tagline": "Partner w sukcesie\nnaszych klientów", "s11_author": "Peter Szuchmilski-Biskupski", "s11_contact": "Kierownik Logistyki oraz Pełnomocnik Zarządu ds. Supply Chain Operations"}, "de": {"brand_tagline": "Der Erfolgsgarant unserer Kunden", "brand_unit": "Winkhaus Polska Sp. z o.o. - Werk Rydzyna", "nav_prev": "Zurück", "nav_next": "Weiter", "btn_edit": "Bearbeiten PL / DE", "btn_edit_active": "Bearbeitung beenden", "btn_logo": "Logo laden", "btn_save_html": "HTML speichern", "btn_pdf": "Drucken / PDF", "btn_telgte": "PDF für Telgte (DE)", "btn_slides_mgr": "Folien", "btn_reset": "Original wiederherstellen", "btn_reset_logo": "Standard-Logo WH", "modal_edit_title": "Zweisprachige Bearbeitung (PL / DE)", "modal_pl_label": "Polnische Version (PL)", "modal_de_label": "Deutsche Version (DE)", "modal_cancel": "Abbrechen", "modal_apply": "Änderungen übernehmen", "stealth_plan_a": "Plan A", "stealth_plan_b": "Plan B", "stealth_hide": "Finanzfolien ausblenden", "s1_kicker": "01 / ROLLEN- UND STRUKTURARCHITEKTUR", "s1_title": "IST und SOLL - Von der Einarbeitung zum Doppelmandat", "s1_sub": "Klare Trennung zwischen der Beobachtungsphase 2026 und der vollen Linien- sowie Prozessverantwortung ab dem 1. Januar 2027.", "s1_ist_badge": "IST 2026 - STATUS QUO", "s1_ist_role": "Stellvertretender Logistikleiter", "s1_soll_badge": "SOLL 2027 - 2028 - ZIELARCHITEKTUR", "s1_soll_role": "Logistikleiter und Sonderbeauftragter der Geschäftsführung Supply Chain Operations", "s1_f1_title": "Säule 1 - Linienfunktion (Logistikleiter)", "s1_f2_title": "Säule 2 - Stabsfunktion (Sonderbeauftragter SCO)", "s2_kicker": "02 / ORGANIGRAMM UND RECHTLICHE RAHMENBEDINGUNGEN", "s2_title": "Zielorganigramm und rechtliche Einordnung in Polen und Deutschland", "s2_sub": "Die grün markierten Bereiche zeigen eine durchgehende Supply Chain, die heute auf vier verschiedene Berichtslinien verteilt ist.", "org_gf": "Geschäftsführer\nJ. Rodzki", "org_bhp": "Arbeitssicherheit\nM. Zalesińska", "org_asst": "Assistentin\nI. Sokołowska", "org_sonder": "Sonderbeauftragter der Geschäftsführung\nSupply Chain Operations\nP. Szuchmilski-Biskupski", "org_hr": "Leiter HR - P. Karaś", "org_ctrl": "Leiter Controlling - S. Pieloch", "org_fin": "Leiter Finanzen - M. Fila", "org_qm": "Leiter QM - R. Wójcik", "org_eink": "Leiter Einkauf - A. Mańczak", "org_tb": "Leiter techn. Beratung - J. Grzeskowiak", "org_db": "Datenbanken", "org_fc": "Forecast-Planung", "org_exp": "Leiter Export - B. Jarecki", "org_log": "Leiter Logistik\nP. Szuchmilski-Biskupski", "org_prod": "Leiter Fertigung - S. Kauch", "org_fl": "Leiter Fertigungslager - M. Kaczmarek", "org_mech": "Hauptmechaniker - K. Turkowiak", "org_vl": "Leiter Versandlager - P. Korsak", "org_ppd": "Produktionsplanung & Disposition", "org_vtr": "Vertriebsdirektor Inland - K. Ratajczak", "org_fti": "Leiterin FT-Innendienst - P. Jaworska", "org_fta": "FT- / ZO-Außendienst", "org_mkt": "Leiterin Marketing - K. Mendyka-Waszkowiak", "org_entw": "Direktor Entwicklung - M. Matella", "org_it": "IT & WH Okna", "s2_leg1_t": "Personalunion (PL und DE)", "s2_leg1_d": "Das polnische Arbeitsrecht sowie die deutsche Unternehmenspraxis erlauben die Verbindung von Linien- und Stabsfunktion. Beide Rollen berichten direkt an den Geschäftsführer ohne Interessenkonflikt.", "s2_leg2_t": "Kein Handelsregister-Aufwand", "s2_leg2_d": "Es handelt sich um kein Organ und keine Prokura, daher ist kein KRS- oder Handelsregistereintrag nötig. Eine Ergänzungsvereinbarung zum Arbeitsvertrag und eine interne Organisationsanweisung genügen.", "s2_leg3_t": "Keine Kompetenzkonflikte 2027", "s2_leg3_d": "2027 bleibt die disziplinarische Führung der anderen Abteilungen unverändert. Das Mandat regelt fachliche Rechte - SAP-Datenzugang, Schnittstellenprüfung, Projektteams und Vortragsrecht bei der GF.", "s3_kicker": "03 / STRATEGISCHE PHILOSOPHIE BESTANDSMANAGEMENT", "s3_title": "Schiff und Klippen - wie Überbestände Prozessfehler verdecken", "s3_sub": "Hohe Lagerbestände binden Liquidität und kaschieren die wahren Ursachen von Störungen. Kontrolliertes Senken des Wasserstands macht Klippen sichtbar und dauerhaft lösbar.", "s3_diag_left_t": "Hoher Wasserstand (Überbestände)", "s3_diag_left_s": "Teure Puffer verdecken echte Schwachstellen im Werk", "s3_diag_right_t": "Pegel senken (Kontrolliert)", "s3_diag_right_s": "Ursachen treten zutage und werden dauerhaft beseitigt", "s3_ship_1": "WINKHAUS FERTIGUNG", "s3_ship_2": "PROZESSKONTROLLE", "s3_rock_1": "Ausschuss", "s3_rock_2": "Instabile Prozesse", "s3_rock_3": "Ausfälle", "s3_rock_4": "Datenqualität", "s3_rock_5": "Kommunikation", "s3_rock_6": "Transport & KLT", "s3_rock_7": "Schlechte Planung", "s3_rock_8": "Fehlende Regeln", "s3_proof_title": "Bewiesene Umsetzungspraxis aus der deutschen Industrie", "s3_p1_val": "< 20 Mio. EUR", "s3_p1_lbl": "Bestandsdeckelung bei Phoenix Contact trotz über 35 % Umsatzwachstum (Lagerumschlag > 3,0x).", "s3_p2_val": "-1,7 Mio. EUR", "s3_p2_lbl": "Senkung des Bestellpunkt-Werts bei Top-15-Drehteilen durch Verkürzung der WBZ von 120 auf 30 Tage.", "s3_p3_val": "600,6 lh", "s3_p3_lbl": "Stillstandszeit an Pressen bei PTM allein durch unkoordinierte Behälterwechsel - direkte Parallele zu unseren KLT.", "s4_kicker": "04 / AKTUELLES FOKUSTHEMA AUS DER WERKSBESPRECHUNG", "s4_title": "0-Dreher und hohe Bestände - von der Diagnose zur Liquidität", "s4_sub": "Bestände ohne Bewegung blockieren gleichzeitig gebundenes Kapital, wertvolle Stellplätze im Hochregallager sowie dringend benötigte KLT-Behälter.", "s4_c1_t": "1. Ursachen der 0-Dreher", "s4_c1_d": "Ungeprüfte Vertriebsprognosen, fehlende Lebenszyklus-Steuerung im SAP und manuelle Bauchgefühl-Bestellungen ohne verbindliches Regelwerk.", "s4_c2_t": "2. Doppelter Schaden für das Werk", "s4_c2_d": "Eingefrorenes Kapital ist nur die halbe Rechnung. Gleichzeitig blockieren Langsam- und 0-Dreher hunderte KLT-6421-Behälter, die an den Linien fehlen.", "s4_c3_t": "3. Maßnahmenplan 2027", "s4_c3_d": "Sofortiger Stopp für neuen Bestandsaufbau, Einführung der ABCD-Dispositionslogik (Dispo-Handbuch) sowie monatliche Bestandsrunde mit Fertigung, Einkauf und Vertrieb.", "s4_step_title": "Dreistufiger Bereinigungsprozess (SCO-Standard)", "s4_st1_t": "Schritt 1 - Klassifizierung und Stopp", "s4_st1_d": "Aufteilung aller Artikel ohne Bewegung über 12 Monate in drei Gruppen - Abverkauf über Vertrieb, interne Umarbeitung oder kontrollierte Verschrottung.", "s4_st2_t": "Schritt 2 - Bereinigung der SAP-Parameter", "s4_st2_d": "Überprüfung von Losgrößen, Sicherheitsbeständen (SB) und Wiederbeschaffungszeiten (WBZ) für A- und B-Artikel.", "s4_st3_t": "Schritt 3 - Freiräumen der KLT-Behälter", "s4_st3_d": "Umpacken blockierter 0-Dreher aus KLT-6421-Boxen in Einwegverpackungen und sofortige Rückführung der Behälter in den Werkskreislauf.", "s5_kicker": "05 / FORECAST UND DOMINOEFFEKT", "s5_title": "Prognosefehler treffen jede nachgelagerte Abteilung", "s5_sub": "Kein einzelner Abteilungsleiter kann das Forecast-Problem isoliert lösen, da die Kosten ungenauer Prognosen immer am Ende der Kette anfallen.", "s5_n1": "Forecast\n(Beratung / Vertrieb)", "s5_n2": "Einkauf\n(A. Mańczak)", "s5_n3": "Dispo & Planung\n(Bereich Fertigung)", "s5_n4": "Lager\n(M. Kaczmarek / P. Korsak)", "s5_n5": "Kundenservice\n(P. Jaworska / Export)", "s5_n6": "Transport & KLT\n(Logistik)", "s5_case1_t": "Folge von Unterzeichnung (Abrissgefahr)", "s5_case1_d": "Extreme Bedarfssprünge (Praxisbeispiel Phoenix Contact - Forecast 622 Stk. gegen 11.375 Stk. Abruf, also +1.728 %) führen zu teuren Sonderfahrten, Rüstverlusten und Lieferverzug.", "s5_case2_t": "Folge von Überzeichnung (Totes Kapital)", "s5_case2_d": "Überhöhte Prognosen (Praxisbeispiel Kabel mit 780.000 m Überzeichnung) erzeugen unmittelbar 0-Dreher, überfüllte Lager und unnötige Kapitalbindung.", "s5_box_t": "Auftrag des Sonderbeauftragten im Forecast-Prozess", "s5_box_d": "Einführung einer monatlichen Plausibilisierung zwischen Vertrieb, Planung und Einkauf sowie einer verbindlichen Frozen Zone für stabile Fertigungsaufträge.", "s6_kicker": "06 / HÖCHSTES OPERATIVES RISIKO", "s6_title": "KLT-Behälter - eine tickende Zeitbombe und neue Spielregeln 2027", "s6_sub": "Der unkontrollierte Schwund bei KLT 6421 und 4321 gefährdet die Produktionskontinuität. Wir beenden die Finanzierung kostenloser Lagerpuffer bei Kunden.", "s6_kpi1_v": "> 6.000 Stk.", "s6_kpi1_l": "Verlust an KLT-Behältern innerhalb von 17 Monaten", "s6_kpi2_v": "mind. 7x", "s6_kpi2_l": "Kritische Engpässe bei Groß-KLT 6421 (Jan. - Okt. 2026)", "s6_kpi3_v": "TOP 10", "s6_kpi3_l": "Persönliche Kundenbesuche im April und Mai 2027", "s6_left_t": "Risikoanalyse (Warum das System kippt)", "s6_right_t": "Lösungsplan 2027 (Vorab mit K. Ratajczak abgestimmt)", "s7_kicker": "07 / INTERAKTIVER KOSTEN- UND AUTOMATISIERUNGSRECHNER", "s7_title": "Kosten manueller Arbeit und Einsparpotenzial durch Digitalisierung", "s7_sub": "Das Tool berechnet die jährlichen Kosten wiederkehrender manueller Tätigkeiten in sechs Supply-Chain-Bereichen. Alle Parameter lassen sich im Gespräch live anpassen.", "s7_tab_log": "Logistik", "s7_tab_cs": "Kundenservice Export", "s7_tab_tr": "Transport", "s7_tab_wh": "Lager", "s7_tab_pp": "Produktionsplanung", "s7_tab_disp": "Disposition", "s7_tab_all": "GESAMT (Übersicht)", "s7_lbl_emp": "Anzahl Mitarbeiter im Bereich", "s7_lbl_hrs": "Manuelle Stunden pro Tag / MA", "s7_lbl_rate": "Arbeitgeber-Stundensatz (PLN)", "s7_lbl_auto": "Automatisierungspotenzial (%)", "s7_lbl_days": "Arbeitstage pro Jahr", "s7_lbl_inv": "Geschätzte Einführungskosten (PLN)", "s7_kpi_cost": "Jährliche Kosten manueller Arbeit", "s7_kpi_save": "Jährliches Einsparpotenzial", "s7_kpi_fte": "Freigesetzte Kapazität (FTE)", "s7_kpi_roi": "Kapitalrendite (ROI)", "s7_kpi_hrs": "Manuelle Stunden pro Jahr", "s7_btn_csv": "Ergebnis als CSV exportieren", "s7_wow_t": "Zusatznutzen - schnelle Werkzeuge ohne Wartezeit auf zentrale IT", "s7_wow_d": "Diese Anwendung ist der praktische Nachweis digitaler Umsetzungskraft. Ich entwickle eigenständig schlanke Offline-Tools für Winkhaus-Prozesse (0-Dreher-Cockpits, KLT-Besuchsprotokolle, Urlaubs- und Kompetenzmatrizen) ohne externe Agenturkosten.", "s8_kicker": "08 / PROZESS-CHECK METHODIK (KOOPERATIVE SOFT-VERSION)", "s8_title": "End-to-End Bestandsaufnahme ohne interne Reibungsverluste", "s8_sub": "Basierend auf dem bewährten 8-Stufen-Diagnoseraster von Phoenix Contact. Statt harter Kontrollen führen wir kurze Arbeitsrunden (60 - 90 Min.) an den Schnittstellen durch.", "s8_m1_t": "01 / Forecast", "s8_m1_d": "Prognosequalität, rechtzeitige Anpassungen, fehlerfreie EDI-Abrufe.", "s8_m2_t": "02 / Stücklisten", "s8_m2_d": "Stücklistenfehler, fehlende Artikelanlagen im ERP, Lebenszyklus-Steuerung.", "s8_m3_t": "03 / Stammdaten Einkauf", "s8_m3_d": "Abgleich hinterlegter Lieferzeiten gegen reale Lieferperformance (PLAN / IST).", "s8_m4_t": "04 / Dispoparameter", "s8_m4_d": "Berechnung Sicherheitsbestand (SB), optimale Losgrößen (EOQ), ABCD-Logik.", "s8_m5_t": "05 / Disposition", "s8_m5_d": "Fehlende Auftragsbestätigungen (AB), Fehlteilliste, Mehr- und Mindermengen.", "s8_m6_t": "06 / Lieferanten", "s8_m6_d": "Kapazitätsengpässe, lange Laufzeiten, manuelle Bestellauslösung.", "s8_m7_t": "07 / Fertigung", "s8_m7_d": "Aktualität von Fertigungs- und Rüstzeiten, Umlagerungen zwischen Werken.", "s8_m8_t": "08 / Lager", "s8_m8_d": "Klare Trennung MTO / MTS, Abbau 0-Dreher, realistische Kundenlieferzeiten.", "s8_foot_t": "Zusammenarbeit auf Augenhöhe mit den Fachbereichen", "s8_foot_d": "S. Kauch gewinnt stabilere Pläne und verfügbare KLT, K. Ratajczak Unterstützung bei Top-10-Kunden und die Geschäftsführung ein einheitliches Lagebild statt vier Einzelberichten.", "s9_kicker": "09 / ZOLLSICHERHEIT UND AKTIVE REKRUTIERUNG", "s9_title": "Übergangsbrücke Gerlach und Dauerziel - Hauptspezialist für Zoll", "s9_sub": "Die Zentrale in Telgte sieht die externe Agentur klar als Übergangslösung. Wir sichern den AEO-Status ab dem 1. Januar vollständig ab und treiben parallel die Festanstellung voran.", "s9_p1_badge": "OPERATIVES FUNDAMENT", "s9_p1_t": "Kernteam Rydzyna und AEO-Status", "s9_p2_badge": "ÜBERGANGSPHASE (TELGTE)", "s9_p2_t": "Sicherheitsbrücke - Gerlach Posen", "s9_p3_badge": "DAUERZIEL 2027", "s9_p3_t": "Rekrutierung Hauptspezialist Zoll", "s10_kicker": "10 / ROADMAP 2027 - 2028 UND ARGUMENTE FÜR TELGTE", "s10_title": "Umsetzungsplan bis 2028 und Entscheidungsbasis für die Zentrale", "s10_sub": "Konkreter Fahrplan für die ersten 100 Tage bis zum Aufbau der Abteilung Supply Chain Operations im Einklang mit den Winkhaus-Werten.", "s10_q1_t": "Q1 - Q2 2027 (Die ersten 100 Tage)", "s10_q1_d": "Übernahme der Logistikleitung, Betrieb der Gerlach-Brücke, aktives LinkedIn-Sourcing für Zoll, 0-Dreher-Stopp sowie Besuchstour bei Top-10-Kunden (April - Mai) für neue KLT-Regeln.", "s10_q2_t": "Q3 - Q4 2027 (Datenqualität und Prozesse)", "s10_q2_d": "Einarbeitung des Zollspezialisten, Ergebnisbericht aus dem 8-Stufen-Prozess-Check, Stammdatenbereinigung für SAP S/4HANA und GTS, Start erster Digitalisierungsmodule.", "s10_q3_t": "Jahr 2028 (Zielbild SCO)", "s10_q3_d": "Formelle Gründung der Abteilung Supply Chain Operations in Rydzyna, schrittweise Bündelung von Lagern, Disposition und Einkauf sowie Bewertung des Pfads zum Direktor SCO.", "s10_tel_title": "Argumentationspaket für die Abstimmung mit Telgte (M. Garthe und Geschäftsleitung)", "s10_t1_t": "Sicherheit (AEO und Zoll)", "s10_t1_d": "100 % Kontinuität nach dem Ausscheiden von S. Fórmanowski - verhandlungssicheres Deutsch, Gerlach-Brücke und aktive Stellenbesetzung.", "s10_t2_t": "Bereitschaft für SAP S/4HANA", "s10_t2_d": "Der Prozess-Check nach Phoenix-Methodik bereinigt Stammdaten, Forecast und 0-Dreher vor der Migration - keine Altfehler im neuen System.", "s10_t3_t": "Verantwortung für Kapital", "s10_t3_d": "Stopp des KLT-6421-Schwunds und Freisetzung gebundener Bestände ohne zehntausende Euro Honorar für externe Beratungsfirmen.", "s10_t4_t": "Innovation und ein Ansprechpartner", "s10_t4_d": "Eigene digitale Werkzeuge für das Werk sowie ein starker Ansprechpartner in Rydzyna auf Basis harter Zahlen, Daten und Fakten.", "s11a_kicker": "VERTRAGSKONDITIONEN 2027 - HAUPTVARIANTE", "s11a_title": "Bewertung des Doppelmandats - Paket Plan A", "s11a_sub": "Leistungsgerechte Vergütung für die Verbindung aus Linienfunktion (Logistikleiter), Stabsstelle der Geschäftsführung (SCO) und deutscher Führungserfahrung auf Direktorenebene.", "s11a_fix_t": "Grundgehalt (Fixum)", "s11a_fix_v": "26.000 PLN brutto", "s11a_fix_d": "Monatlich ab 01.01.2027 für die volle Personal-, Zoll- und Prozessverantwortung als Logistikleiter und Sonderbeauftragter SCO.", "s11a_var_t": "Jahresbonus (Zielvereinbarung)", "s11a_var_v": "15 % des Jahresfixums", "s11a_var_d": "Gekoppelt an messbare Ziele 2027 (AEO-Sicherheit und Besetzung Zoll, KLT-Steuerung, 0-Dreher-Abbau). Klare Abgrenzung zu bisherigen Prämien.", "s11a_car_t": "Dienstwagen (Operatives Arbeitsmittel)", "s11a_car_step1_btn": "Schritt 1 - Übernahme aus Bestand", "s11a_car_step2_btn": "Schritt 2 - Jahreswagen (Pragmatisch)", "s11a_car_v1": "Fahrzeugübernahme ab 01.01.2027", "s11a_car_d1": "Nahtlose Fortführung des Dienstwagens als Arbeitsmittel für die Werklogistikleitung und die Stabsfunktion der Geschäftsführung.", "s11a_car_v2": "Pragmatische Lösung - Jahreswagen", "s11a_car_d2": "Falls kein Poolfahrzeug frei ist - Auswahl eines jungen Jahreswagens mit geringer Laufleistung. Deutlich günstigere Leasingrate, kein Erstjahres-Wertverlust, bessere Ausstattung.", "s11a_car_just_t": "Klare geschäftliche Begründung für 2027", "s11a_roi_t": "Wirtschaftliche Gegenrechnung für das Unternehmen", "s11a_roi_d": "Die Sicherung von über 6.000 KLT-Behältern, Kapitalfreisetzung aus 0-Drehern, gesparte Headhunter-Gebühren und Prozessautomatisierung decken die Paketkosten mehrfach ab.", "s11b_kicker": "VERTRAGSKONDITIONEN 2027 - ALTERNATIVVARIANTE", "s11b_title": "Übergangslösung ohne Dienstwagen 2027 - Plan B", "s11b_sub": "Sollte die Flottenplanung für 2027 kein Fahrzeug zulassen, schlage ich eine klare finanzielle Kompensation mit verbindlicher Flottengarantie ab 2028 vor.", "s11b_fix_t": "Grundgehalt (inkl. Kompensation)", "s11b_fix_v": "27.000 PLN brutto", "s11b_fix_d": "Korridor 26.500 - 27.500 PLN brutto monatlich ab 01.01.2027 - das höhere Fixum gleicht den Verzicht auf den Dienstwagen im Jahr 2027 aus.", "s11b_var_t": "Jahresbonus (Zielvereinbarung)", "s11b_var_v": "15 % des Jahresfixums", "s11b_var_d": "Gekoppelt an harte Ergebnisse 2027 (AEO und Zoll-Rekrutierung, KLT-Kreislauf und Top-10-Besuche, 0-Dreher-Reduktion).", "s11b_car_t": "Schriftliche Garantie ab 2028", "s11b_car_v": "Dienstwagen ab 01.01.2028", "s11b_car_d": "Verbindliche Aufnahme in die Ergänzungsvereinbarung für den Flottenanspruch ab Januar 2028 sowie strukturierter Review zum Direktor SCO.", "s11b_trav_t": "Dienstreiseregelung für 2027", "s11b_trav_d": "Für das Jahr 2027 erfolgen Fahrten nach Telgte sowie die Top-10-Kundenbesuche auf Basis klarer Poolfahrzeug-Regelungen oder voller Reisekostenerstattung.", "btn_add_item": "+ Punkt hinzufügen", "modal_add_title": "Neuer Listenpunkt (PL / DE)", "confirm_del_item": "Diesen Punkt in beiden Sprachen löschen?", "s0_kicker": "ROLLEN- UND STRUKTURARCHITEKTUR  /  WINKHAUS POLSKA", "s0_title": "Von der Einarbeitung\nzum Doppelmandat", "s0_sub1": "Transformationsstrategie für Logistik und Supply Chain Operations (2027 - 2028)", "s0_sub2": "Übergang von der Beobachtungsphase 2026 zur vollen Linien- und Prozessverantwortung ab dem 1. Januar 2027.", "s0_role_mid": "Logistikleiter und Sonderbeauftragter der Geschäftsführung Supply Chain Operations (SCO)", "s0_author": "Peter Szuchmilski-Biskupski", "s0_author_role": "Logistikleiter und Sonderbeauftragter der Geschäftsführung Supply Chain Operations", "s0_author_loc": "Winkhaus Polska Sp. z o.o. - Werk Rydzyna", "s7_btn_zero_dept": "Bereich auf 0 setzen", "s7_btn_zero_all": "Alle Bereiche auf 0 setzen", "s7_btn_reset_calc": "Startwerte wiederherstellen", "btn_load_html": "Stand laden", "toast_loaded": "Gespeicherte Änderungen geladen aus Datei", "toast_saved": "HTML-Datei mit Ihren Änderungen gespeichert", "toast_load_err": "Datei konnte nicht gelesen werden. Bitte eine aus dieser Präsentation gespeicherte HTML-Datei wählen.", "s11_title": "Vielen Dank für Ihre Aufmerksamkeit", "s11_brand": "Winkhaus.", "s11_sub": "Ich freue mich auf den gemeinsamen Austausch und die nächsten Schritte für 2027.", "s11_tagline": "Der Erfolgsgarant\nunserer Kunden", "s11_author": "Peter Szuchmilski-Biskupski", "s11_contact": "Logistikleiter und Sonderbeauftragter der Geschäftsführung Supply Chain Operations"}};
+const DEFAULT_I18N = {"pl": {"brand_tagline": "Partner w sukcesie naszych klientów", "brand_unit": "Winkhaus Polska Sp. z o.o. - Rydzyna", "nav_prev": "Wstecz", "nav_next": "Dalej", "btn_edit": "Edytuj PL / DE", "btn_edit_active": "Zakończ edycję", "btn_logo": "Wgraj logo", "btn_save_html": "Zapisz HTML", "btn_pdf": "Drukuj / PDF", "btn_telgte": "PDF dla Telgte (DE)", "btn_slides_mgr": "Slajdy", "btn_reset": "Przywróć oryginał", "btn_reset_logo": "Domyślne logo WH", "modal_edit_title": "Edycja dwujęzyczna (PL / DE)", "modal_pl_label": "Wersja polska (PL)", "modal_de_label": "Wersja niemiecka (DE)", "modal_cancel": "Anuluj", "modal_apply": "Zastosuj zmiany", "stealth_plan_a": "Plan A", "stealth_plan_b": "Plan B", "stealth_hide": "Ukryj slajdy finansowe", "s1_kicker": "01 / ARCHITEKTURA ROLI I STRUKTURY", "s1_title": "IST i SOLL - Od roli wdrożeniowej do podwójnego mandatu", "s1_sub": "Wyraźne oddzielenie okresu obserwacji w 2026 roku od pełnej odpowiedzialności liniowej i procesowej od 1 stycznia 2027 roku.", "s1_ist_badge": "IST 2026 - STAN OBECNY", "s1_ist_role": "Zastępca Kierownika Logistyki", "s1_soll_badge": "SOLL 2027 - 2028 - ARCHITEKTURA DOCELOWA", "s1_soll_role": "Kierownik Logistyki oraz Pełnomocnik Zarządu ds. Supply Chain Operations", "s1_f1_title": "Filar 1 - Odpowiedzialność liniowa (Logistikleiter)", "s1_f2_title": "Filar 2 - Mandat sztabowy (Sonderbeauftragter SCO)", "s2_kicker": "02 / STRUKTURA ORGANIZACYJNA I PODSTAWY PRAWNE", "s2_title": "Docelowy organigram i ramy prawne w Polsce i Niemczech", "s2_sub": "Zielone obszary pokazują jeden ciągły proces łańcucha dostaw rozbity dziś między cztery piony podległości.", "org_gf": "Prezes Zarządu (Geschäftsführer)\nJ. Rodzki", "org_bhp": "BHP (Arbeitssicherheit)\nM. Zalesińska", "org_asst": "Asystentka (Assistentin)\nI. Sokołowska", "org_sonder": "Pełnomocnik Zarządu (Sonderbeauftragter)\nSupply Chain Operations\nP. Szuchmilski-Biskupski", "org_hr": "Kierownik HR - P. Karaś", "org_ctrl": "Controlling - S. Pieloch", "org_fin": "Finanse - M. Fila", "org_qm": "Jakość - R. Wójcik", "org_eink": "Zakupy - A. Mańczak", "org_tb": "Doradztwo Techn. - J. Grzeskowiak", "org_db": "Bazy danych", "org_fc": "Planowanie Forecast", "org_exp": "Eksport - B. Jarecki", "org_log": "Kierownik Logistyki\nP. Szuchmilski-Biskupski", "org_prod": "Produkcja - S. Kauch", "org_fl": "Magazyn Produkcji - M. Kaczmarek", "org_mech": "Główny Mechanik - K. Turkowiak", "org_vl": "Magazyn Wysyłkowy - P. Korsak", "org_ppd": "Planowanie Produkcji i Dyspozycja", "org_vtr": "Dyrektor Sprzedaży PL - K. Ratajczak", "org_fti": "Obsługa Klienta FT - P. Jaworska", "org_fta": "Sprzedaż terenowa FT / ZO", "org_mkt": "Marketing - K. Mendyka-Waszkowiak", "org_entw": "Dyrektor Rozwoju - M. Matella", "org_it": "IT i WH Okna", "s2_leg1_t": "Unia personalna (PL i DE)", "s2_leg1_d": "Polski Kodeks pracy oraz niemiecka praktyka wprost dopuszczają łączenie roli liniowej i sztabowej (Personalunion). Oba stanowiska raportują do Prezesa, więc nie ma konfliktu interesów.", "s2_leg2_t": "Brak formalności w KRS", "s2_leg2_d": "Funkcja nie wymaga wpisu do KRS ani zmian w umowie spółki. Wystarczy aneks do umowy o pracę z podwójnym zakresem obowiązków oraz zarządzenie wewnętrzne Prezesa dla kadry kierowniczej.", "s2_leg3_t": "Zero konfliktów w 2027 roku", "s2_leg3_d": "W 2027 roku żaden kierownik nie traci podległości personalnej. Mandat daje uprawnienia merytoryczne - wgląd w dane SAP, audyt styków, prowadzenie zespołów roboczych i eskalację do Zarządu.", "s3_kicker": "03 / FILOZOFIA ZARZĄDZANIA ZAPASAMI", "s3_title": "Statek i skały - jak wysokie zapasy ukrywają błędy procesowe", "s3_sub": "Wysoki poziom zapasów zamraża gotówkę i przykrywa prawdziwe przyczyny opóźnień. Kontrolowane obniżanie poziomu wody pozwala usuwać skały bez rozbijania produkcji.", "s3_diag_left_t": "Wysoki poziom wody (Nadwyżki)", "s3_diag_left_s": "Kosztowne bufory maskują realne słabości zakładu", "s3_diag_right_t": "Obniżanie poziomu (Kontrola)", "s3_diag_right_s": "Problemy wychodzą na jaw i zostają trwale usunięte", "s3_ship_1": "WINKHAUS PRODUKCJA", "s3_ship_2": "KONTROLA PROCESU", "s3_rock_1": "Braki i odpady", "s3_rock_2": "Niestabilne procesy", "s3_rock_3": "Awarie", "s3_rock_4": "Jakość danych", "s3_rock_5": "Komunikacja", "s3_rock_6": "Transport i KLT", "s3_rock_7": "Słabe planowanie", "s3_rock_8": "Brak standardów", "s3_proof_title": "Sprawdzona praktyka przeniesiona z przemysłu niemieckiego", "s3_p1_val": "< 20 mln EUR", "s3_p1_lbl": "Utrzymany limit zapasów w Phoenix Contact mimo ponad 35% wzrostu sprzedaży (rotacja > 3,0x).", "s3_p2_val": "-1,7 mln EUR", "s3_p2_lbl": "Obniżenie wartości punktu zamówienia na 15 topowych detalach przez skrócenie czasu dostaw ze 120 do 30 dni.", "s3_p3_val": "600,6 godz.", "s3_p3_lbl": "Tyle postojów pras kosztowały w PTM same nieuporządkowane wymiany pojemników - bezpośrednia analogia do naszych KLT.", "s4_kicker": "04 / BIEŻĄCY TEMAT Z NARADY W RYDZYNIE", "s4_title": "0-Dreher i wysokie stany magazynowe - od diagnozy do gotówki", "s4_sub": "Martwe zapasy bez rotacji blokują jednocześnie kapitał obrotowy, miejsca paletowe w magazynie wysokiego składowania oraz rotujące skrzynki KLT.", "s4_c1_t": "1. Skąd biorą się 0-Drehery", "s4_c1_d": "Przeszacowane prognozy bez weryfikacji, brak powiązania cyklu życia produktu ze stanem w SAP oraz ręczne zamówienia oparte na wyczuciu zamiast na twardych parametrach.", "s4_c2_t": "2. Podwójna strata dla zakładu", "s4_c2_d": "Zamrożona gotówka w magazynie to tylko połowa kosztu. Druga połowa to skrzynki KLT 6421 uwięzione pod wolnorotującym towarem zamiast pracować na liniach.", "s4_c3_t": "3. Plan naprawy na 2027 rok", "s4_c3_d": "Natychmiastowa blokada narastania nowych martwych pozycji, wdrożenie reguł ABCD (Dispo-Handbuch) oraz miesięczny przegląd z produkcją, zakupami i sprzedażą.", "s4_step_title": "Trzystopniowa procedura czyszczenia zapasów (Standard SCO)", "s4_st1_t": "Krok 1 - Kwarantanna i klasyfikacja", "s4_st1_d": "Podział zapasów powyżej 12 miesięcy bez ruchu na trzy koszyki - do upłynnienia przez sprzedaż, do przerobu na produkcji lub do kontrolowanej utylizacji.", "s4_st2_t": "Krok 2 - Porządek parametrów SAP", "s4_st2_d": "Weryfikacja minimalnych wielkości partii, zapasów bezpieczeństwa (SB) i czasów dostaw (WBZ) dla artykułów A i B.", "s4_st3_t": "Krok 3 - Uwolnienie pojemników KLT", "s4_st3_d": "Przepakowanie zablokowanych 0-Dreherów ze skrzynek KLT 6421 w opakowania jednorazowe i natychmiastowy zwrot nośników do obiegu.", "s5_kicker": "05 / FORECAST I EFEKT DOMINA", "s5_title": "Błędy prognozowania uderzają w każdy pion po kolei", "s5_sub": "Żaden pojedynczy kierownik działu nie rozwiąże problemu Forecastu sam, ponieważ skutki błędnej prognozy płacą zupełnie inne działy na końcu łańcucha.", "s5_n1": "Forecast\n(Doradztwo / Sprzedaż)", "s5_n2": "Zakupy\n(A. Mańczak)", "s5_n3": "Dyspozycja i Planowanie\n(Pion Produkcji)", "s5_n4": "Magazyny\n(M. Kaczmarek / P. Korsak)", "s5_n5": "Obsługa Klienta\n(P. Jaworska / Eksport)", "s5_n6": "Transport i KLT\n(Logistyka)", "s5_case1_t": "Skutek zaniżonego Forecastu (Pusty magazyn)", "s5_case1_d": "Nagłe skoki popytu (przykład z Phoenix Contact - prognoza 622 szt. przy realnym odbiorze 11.375 szt., czyli +1.728%) wymuszają drogie transporty ekspresowe, przezbrojenia maszyn i niezadowolenie klientów.", "s5_case2_t": "Skutek zawyżonego Forecastu (Martwy kapitał)", "s5_case2_d": "Nierealne prognozy sprzedaży (przykład kabli z nadwyżką 780.000 m ponad realny pobór) tworzą wprost 0-Drehery, przepełniają regały i drenują płynność finansową spółki.", "s5_box_t": "Rola Pełnomocnika Zarządu w procesie Forecastu", "s5_box_d": "Wprowadzenie comiesięcznej weryfikacji realności prognoz (Plausibilisierung) z udziałem sprzedaży, planowania i zakupów oraz jasnych reguł zamrożenia planu (Frozen Zone).", "s6_kicker": "06 / OBSZAR NAJWYŻSZEGO RYZYKA OPERACYJNEGO", "s6_title": "Opakowania KLT - tykająca bomba i zmiana reguł gry w 2027 roku", "s6_sub": "Utrata kontroli nad obiegiem skrzynek KLT 6421 i 4321 zagraża ciągłości produkcji. Czas skończyć z finansowaniem darmowych buforów magazynowych u kontrahentów.", "s6_kpi1_v": "> 6.000 szt.", "s6_kpi1_l": "Ubytek pojemników KLT w ciągu ostatnich 17 miesięcy", "s6_kpi2_v": "min. 7 razy", "s6_kpi2_l": "Krytyczne braki dużych KLT 6421 (styczeń - październik 2026)", "s6_kpi3_v": "TOP 10", "s6_kpi3_l": "Wizyty u największych klientów w kwietniu i maju 2027 roku", "s6_left_t": "Diagnoza problemu (Dlaczego to pęka)", "s6_right_t": "Plan naprawczy 2027 (Uzgodniony wstępnie z K. Ratajczakiem)", "s7_kicker": "07 / INTERAKTYWNY KALKULATOR KOSZTÓW I AUTOMATYZACJI", "s7_title": "Ile kosztuje nas ręczna praca i jaki zwrot daje cyfryzacja", "s7_sub": "Narzędzie przelicza realny koszt powtarzalnych czynności ręcznych w sześciu obszarach łańcucha dostaw. Parametry można dowolnie zmieniać na żywo podczas spotkania.", "s7_tab_log": "Logistyka", "s7_tab_cs": "Obsługa Klienta Eksport", "s7_tab_tr": "Transport", "s7_tab_wh": "Magazyny", "s7_tab_pp": "Planowanie Produkcji", "s7_tab_disp": "Dyspozycja", "s7_tab_all": "RAZEM (Podsumowanie)", "s7_lbl_emp": "Liczba pracowników w obszarze", "s7_lbl_hrs": "Godziny pracy ręcznej dziennie / osobę", "s7_lbl_rate": "Koszt godziny pracodawcy (PLN)", "s7_lbl_auto": "Potencjał automatyzacji (%)", "s7_lbl_days": "Dni robocze w roku", "s7_lbl_inv": "Szacowany koszt wdrożenia narzędzi (PLN)", "s7_kpi_cost": "Roczny koszt pracy ręcznej", "s7_kpi_save": "Potencjał oszczędności rocznie", "s7_kpi_fte": "Uwolniony czas (etaty FTE)", "s7_kpi_roi": "Zwrot z inwestycji (ROI)", "s7_kpi_hrs": "Godziny ręczne rocznie", "s7_btn_csv": "Eksportuj wynik do CSV", "s7_wow_t": "Wartość dodana - szybkie aplikacje bez czekania na centralne IT", "s7_wow_d": "Ten ekran jest działającym dowodem kompetencji cyfrowych. Potrafię samodzielnie budować lekkie, bezpieczne aplikacje offline dla procesów Winkhaus (kokpity 0-Dreherów, formularze wizyt KLT, plany urlopowe i matryce kompetencji) bez kosztów zewnętrznych agencji.", "s8_kicker": "08 / METODYKA PRZEGLĄDU PROCESÓW (WERSJA SOFT)", "s8_title": "Diagnoza operacyjna End-to-End bez wywoływania tarć", "s8_sub": "Oparta na sprawdzonej 8-stopniowej matrycy z Phoenix Contact. Zamiast słowa „audyt” i szukania winnych prowadzimy krótkie sesje robocze na stykach między działami (60 - 90 min).", "s8_m1_t": "01 / Forecast", "s8_m1_d": "Jakość prognoz, terminowość korekt, poprawność wywołań EDI.", "s8_m2_t": "02 / Listy materiałowe", "s8_m2_d": "Błędy struktur BOM, braki indeksów w ERP, brak sterowania cyklem życia.", "s8_m3_t": "03 / Dane podstawowe zakupów", "s8_m3_d": "Rozbieżności między czasem dostawy w SAP a rzeczywistością (PLAN vs IST).", "s8_m4_t": "04 / Parametry dyspozycji", "s8_m4_d": "Zapas bezpieczeństwa (SB), optymalne wielkości partii (EOQ), reguły ABCD.", "s8_m5_t": "05 / Dyspozycja", "s8_m5_d": "Brakujące potwierdzenia zleceń (AB), lista braków, nadwyżki i niedobory.", "s8_m6_t": "06 / Dostawcy", "s8_m6_d": "Wąskie gardła mocy, zbyt długie terminy, ręczne generowanie zamówień.", "s8_m7_t": "07 / Produkcja", "s8_m7_d": "Aktualność czasów produkcji i przezbrojeń, przesunięcia między zakładami.", "s8_m8_t": "08 / Magazyn", "s8_m8_d": "Jasny podział MTO / MTS, czyszczenie 0-Dreherów, terminy dla klientów.", "s8_foot_t": "Zasada współpracy z kierownikami działów", "s8_foot_d": "Szczepan Kauch zyskuje stabilniejszy plan i wolne KLT, Krzysztof Ratajczak wsparcie u Top 10 klientów, a Zarząd jeden spójny obraz zamiast czterech rozbieżnych raportów.", "s9_kicker": "09 / BEZPIECZEŃSTWO CELNE I AKTYWNA REKRUTACJA", "s9_title": "Most bezpieczeństwa Gerlach i cel stały - Główny Specjalista ds. Celnych", "s9_sub": "Centrala w Telgte traktuje agencję zewnętrzną wyłącznie jako okres przejściowy. Łączymy pełną ochronę AEO od 1 stycznia z aktywnym poszukiwaniem pracownika na stałe.", "s9_p1_badge": "FUNDAMENT OPERACYJNY", "s9_p1_t": "Zespół w Rydzynie i status AEO", "s9_p2_badge": "OKRES PRZEJŚCIOWY (TELGTE)", "s9_p2_t": "Most bezpieczeństwa - Gerlach Poznań", "s9_p3_badge": "CEL DOCELOWY 2027", "s9_p3_t": "Rekrutacja Głównego Specjalisty", "s10_kicker": "10 / MAPA DROGOWA 2027 - 2028 I ARGUMENTY DLA TELGTE", "s10_title": "Harmonogram działań do 2028 roku oraz pakiet argumentów dla centrali", "s10_sub": "Konkretny kalendarz na pierwsze 100 dni i kolejne etapy aż do budowy działu Supply Chain Operations, wpisany w wartości grupy Winkhaus.", "s10_q1_t": "I - II kwartał 2027 (Pierwsze 100 dni)", "s10_q1_d": "Przejęcie działu logistyki, praca pod osłoną mostu Gerlach, aktywny direct search celnika, blokada 0-Dreherów oraz wiosenny objazd Top 10 klientów w sprawie nowych zasad KLT.", "s10_q2_t": "III - IV kwartał 2027 (Porządek i dane)", "s10_q2_d": "Wdrożenie Głównego Specjalisty ds. Celnych, raport z miękkiego Przeglądu Procesów (8 obszarów), czyszczenie danych SAP pod migrację S/4HANA i GTS, start pierwszych automatyzacji.", "s10_q3_t": "Rok 2028 (Wizja docelowa SCO)", "s10_q3_d": "Formalne utworzenie działu Supply Chain Operations w Rydzynie, stopniowe spięcie magazynów, dyspozycji i zakupów pod wspólną strategią oraz przegląd ścieżki na Dyrektora SCO.", "s10_tel_title": "Amunicja dla Prezesa na konsultacje z centralą w Telgte (M. Garthe i Zarząd)", "s10_t1_t": "Bezpieczeństwo (AEO i cło)", "s10_t1_d": "100% ciągłości po odejściu Sławomira Fórmanowskiego - niemiecki na poziomie zarządczym, most Gerlach i aktywna rekrutacja celnika.", "s10_t2_t": "Gotowość pod SAP S/4HANA", "s10_t2_d": "Przegląd z metodyki Phoenix czyści dane podstawowe, Forecast i 0-Drehery przed migracją - do nowego systemu nie wejdą stare błędy.", "s10_t3_t": "Odpowiedzialność za kapitał", "s10_t3_d": "Zatrzymanie wycieku skrzynek KLT 6421 i zamrożonych zapasów bez wydawania kilkudziesięciu tysięcy euro na zewnętrznych konsultantów.", "s10_t4_t": "Innowacje i jeden punkt kontaktu", "s10_t4_d": "Własne narzędzia cyfrowe dla zakładu oraz jeden silny partner w Rydzynie rozmawiający z Telgte językiem faktów (Zahlen, Daten, Fakten).", "s11a_kicker": "WARUNKI WSPÓŁPRACY 2027 - WARIANT PODSTAWOWY", "s11a_title": "Wycena podwójnego mandatu - Pakiet Plan A", "s11a_sub": "Propozycja adekwatna do połączenia funkcji liniowej Logistikleiter, mandatu Pełnomocnika Zarządu SCO oraz doświadczenia dyrektorskiego z rynku niemieckiego.", "s11a_fix_t": "Wynagrodzenie zasadnicze", "s11a_fix_v": "26.000 zł brutto", "s11a_fix_d": "Miesięcznie od 01.01.2027 za pełną odpowiedzialność za zespół, politykę celną oraz rolę Pełnomocnika Zarządu SCO.", "s11a_var_t": "Premia roczna (Zielvereinbarung)", "s11a_var_v": "15% podstawy rocznej", "s11a_var_d": "Powiązana z twardymi celami na 2027 rok (bezpieczeństwo AEO i rekrutacja, opanowanie KLT, redukcja 0-Dreherów). Do uzgodnienia relacja wobec obecnych premii.", "s11a_car_t": "Samochód służbowy (Narzędzie pracy)", "s11a_car_step1_btn": "Takt 1 - Pula po poprzedniku", "s11a_car_step2_btn": "Takt 2 - Auto roczne (Jahreswagen)", "s11a_car_v1": "Przejęcie auta od 01.01.2027", "s11a_car_d1": "Naturalna kontynuacja narzędzia pracy na stanowisku szefa logistyki oraz w ramach roli Pełnomocnika Zarządu ds. SCO.", "s11a_car_v2": "Pragmatyczna opcja - Auto roczne (Jahreswagen)", "s11a_car_d2": "Jeśli brak auta w bieżącej puli - wybieramy samochód roczny z małym przebiegiem. Niższa rata leasingowa (bez utraty wartości z 1. roku), lepsze wyposażenie i szybka dostępność.", "s11a_car_just_t": "Twarde uzasadnienie biznesowe wyjazdów w 2027 roku", "s11a_roi_t": "Rachunek biznesowy dla spółki", "s11a_roi_d": "Zabezpieczenie puli 6.000+ skrzynek KLT, uwolnienie gotówki z 0-Dreherów, oszczędność prowizji rekrutacyjnej oraz automatyzacja pracy ręcznej wielokrotnie pokrywają różnicę w koszcie etatu i leasingu.", "s11b_kicker": "WARUNKI WSPÓŁPRACY 2027 - WARIANT ALTERNATYWNY", "s11b_title": "Rozwiązanie kompromisowe bez floty w 2027 roku - Plan B", "s11b_sub": "Jeśli polityka budżetowa na 2027 rok wyklucza pozyskanie samochodu służbowego, proponuję czysty model kompensacji finansowej z pisemną gwarancją floty na 2028 rok.", "s11b_fix_t": "Wynagrodzenie zasadnicze (z kompensatą)", "s11b_fix_v": "27.000 zł brutto", "s11b_fix_d": "Przedział 26.500 - 27.500 zł brutto miesięcznie od 01.01.2027 - wyższa podstawa rekompensuje brak samochodu służbowego w pierwszym roku.", "s11b_var_t": "Premia roczna (Zielvereinbarung)", "s11b_var_v": "15% podstawy rocznej", "s11b_var_d": "Oparta na mierzalnych wynikach 2027 roku (AEO i rekrutacja celnika, pętla KLT i wizyty u Top 10 klientów, plan redukcji 0-Dreherów).", "s11b_car_t": "Pisemna gwarancja floty i ścieżki 2028", "s11b_car_v": "Auto służbowe od 01.01.2028", "s11b_car_d": "Wpisanie w aneksie gwarancji przyznania samochodu służbowego od stycznia 2028 roku oraz formalnego przeglądu awansu na Dyrektora SCO.", "s11b_trav_t": "Zasady podróży służbowych w 2027 roku", "s11b_trav_d": "Na czas 2027 roku wyjazdy do Telgte oraz wiosenny objazd Top 10 klientów realizowane w oparciu o jasne zasady korzystania z aut pulowych spółki lub pełny zwrot kosztów delegacji.", "btn_add_item": "+ Dodaj pozycję", "modal_add_title": "Nowa pozycja na liście (PL / DE)", "confirm_del_item": "Usunąć tę pozycję z listy w obu językach?", "s0_kicker": "ARCHITEKTURA ROLI I STRUKTURY  /  WINKHAUS POLSKA", "s0_title": "Od roli wdrożeniowej\ndo podwójnego mandatu", "s0_sub1": "Strategia transformacji logistyki i Supply Chain Operations (2027 - 2028)", "s0_sub2": "Przejście od okresu obserwacji w 2026 r. do pełnej odpowiedzialności liniowej i procesowej od 1 stycznia 2027 r.", "s0_role_mid": "Kierownik Logistyki oraz Pełnomocnik Zarządu ds. Supply Chain Operations (SCO)", "s0_author": "Peter Szuchmilski-Biskupski", "s0_author_role": "Kierownik Logistyki oraz Pełnomocnik Zarządu ds. Supply Chain Operations", "s0_author_loc": "Winkhaus Polska Sp. z o.o. - Rydzyna", "s7_btn_zero_dept": "Wyzeruj ten dział (0)", "s7_btn_zero_all": "Wyzeruj wszystkie działy", "s7_btn_reset_calc": "Przywróć wartości startowe", "btn_load_html": "Wczytaj zapis", "toast_loaded": "Wczytano zapisane zmiany z pliku", "toast_saved": "Zapisano plik HTML z Twoimi zmianami", "toast_load_err": "Nie udało się odczytać zapisu z tego pliku. Wybierz plik HTML zapisany z tej prezentacji.", "s11_title": "Dziękuję za uwagę", "s11_brand": "Winkhaus.", "s11_sub": "Zapraszam do dyskusji i omówienia kolejnych kroków na 2027 rok.", "s11_tagline": "Partner w sukcesie\nnaszych klientów", "s11_author": "Peter Szuchmilski-Biskupski", "s11_contact": "Kierownik Logistyki oraz Pełnomocnik Zarządu ds. Supply Chain Operations", "s3_sim_slider_lbl": "Obniżanie poziomu zapasów (przeciągnij suwak w prawo)", "s3_sim_water_lbl": "Poziom wody (Zapas)", "s3_sim_cash_lbl": "Uwolniona płynność", "s3_sim_risk_lbl": "Odkryte problemy", "s3_btn_state1": "Nadwyżki", "s3_btn_state2": "Kontrolowane zejście", "s3_btn_state3": "Zbyt szybkie cięcie", "s3_btn_solve": "Usuń skały (SCO)", "s3_btn_reset_rocks": "Przywróć skały", "s3_status_safe": "WYSOKI ZAPAS - BŁĘDY UKRYTE POD WODĄ", "s3_status_warn": "OSTROŻNIE - PROBLEMY WYCHODZĄ NA JAW", "s3_status_danger": "ALARM - STATEK OSIADA NA SKAŁACH", "s3_status_sco": "CEL SCO - NISKI ZAPAS I CZYSTY TOR", "s3_card1_t": "1. Wysoki poziom wody (Nadwyżki)", "s3_card1_d": "Wysokie bufory maskują słabe punkty zakładu i zamrażają miliony w zapasach zamiast pracować na wynik.", "s3_card2_t": "2. Obniżanie poziomu odsłania skały", "s3_card2_d": "Zbyt gwałtowne cięcie bez naprawy procesów uderza w ciągłość produkcji. Stopniowe zejście pozwala wskazać przyczyny.", "s3_card3_t": "3. Transfer na Rydzynę i Telgte (Plan SCO)", "s3_card3_d": "Kliknij odsłoniętą skałę lub przycisk SCO - usuwamy przyczyny (dane SAP, KLT, WBZ), dzięki czemu statek płynie bezpiecznie na niskim zapasie.", "s3_click_hint": "Wskazówka - przeciągnij suwak w prawo, a potem kliknij pomarańczowe lub czerwone skały, żeby pokazać ich usunięcie."}, "de": {"brand_tagline": "Der Erfolgsgarant unserer Kunden", "brand_unit": "Winkhaus Polska Sp. z o.o. - Werk Rydzyna", "nav_prev": "Zurück", "nav_next": "Weiter", "btn_edit": "Bearbeiten PL / DE", "btn_edit_active": "Bearbeitung beenden", "btn_logo": "Logo laden", "btn_save_html": "HTML speichern", "btn_pdf": "Drucken / PDF", "btn_telgte": "PDF für Telgte (DE)", "btn_slides_mgr": "Folien", "btn_reset": "Original wiederherstellen", "btn_reset_logo": "Standard-Logo WH", "modal_edit_title": "Zweisprachige Bearbeitung (PL / DE)", "modal_pl_label": "Polnische Version (PL)", "modal_de_label": "Deutsche Version (DE)", "modal_cancel": "Abbrechen", "modal_apply": "Änderungen übernehmen", "stealth_plan_a": "Plan A", "stealth_plan_b": "Plan B", "stealth_hide": "Finanzfolien ausblenden", "s1_kicker": "01 / ROLLEN- UND STRUKTURARCHITEKTUR", "s1_title": "IST und SOLL - Von der Einarbeitung zum Doppelmandat", "s1_sub": "Klare Trennung zwischen der Beobachtungsphase 2026 und der vollen Linien- sowie Prozessverantwortung ab dem 1. Januar 2027.", "s1_ist_badge": "IST 2026 - STATUS QUO", "s1_ist_role": "Stellvertretender Logistikleiter", "s1_soll_badge": "SOLL 2027 - 2028 - ZIELARCHITEKTUR", "s1_soll_role": "Logistikleiter und Sonderbeauftragter der Geschäftsführung Supply Chain Operations", "s1_f1_title": "Säule 1 - Linienfunktion (Logistikleiter)", "s1_f2_title": "Säule 2 - Stabsfunktion (Sonderbeauftragter SCO)", "s2_kicker": "02 / ORGANIGRAMM UND RECHTLICHE RAHMENBEDINGUNGEN", "s2_title": "Zielorganigramm und rechtliche Einordnung in Polen und Deutschland", "s2_sub": "Die grün markierten Bereiche zeigen eine durchgehende Supply Chain, die heute auf vier verschiedene Berichtslinien verteilt ist.", "org_gf": "Geschäftsführer\nJ. Rodzki", "org_bhp": "Arbeitssicherheit\nM. Zalesińska", "org_asst": "Assistentin\nI. Sokołowska", "org_sonder": "Sonderbeauftragter der Geschäftsführung\nSupply Chain Operations\nP. Szuchmilski-Biskupski", "org_hr": "Leiter HR - P. Karaś", "org_ctrl": "Leiter Controlling - S. Pieloch", "org_fin": "Leiter Finanzen - M. Fila", "org_qm": "Leiter QM - R. Wójcik", "org_eink": "Leiter Einkauf - A. Mańczak", "org_tb": "Leiter techn. Beratung - J. Grzeskowiak", "org_db": "Datenbanken", "org_fc": "Forecast-Planung", "org_exp": "Leiter Export - B. Jarecki", "org_log": "Leiter Logistik\nP. Szuchmilski-Biskupski", "org_prod": "Leiter Fertigung - S. Kauch", "org_fl": "Leiter Fertigungslager - M. Kaczmarek", "org_mech": "Hauptmechaniker - K. Turkowiak", "org_vl": "Leiter Versandlager - P. Korsak", "org_ppd": "Produktionsplanung & Disposition", "org_vtr": "Vertriebsdirektor Inland - K. Ratajczak", "org_fti": "Leiterin FT-Innendienst - P. Jaworska", "org_fta": "FT- / ZO-Außendienst", "org_mkt": "Leiterin Marketing - K. Mendyka-Waszkowiak", "org_entw": "Direktor Entwicklung - M. Matella", "org_it": "IT & WH Okna", "s2_leg1_t": "Personalunion (PL und DE)", "s2_leg1_d": "Das polnische Arbeitsrecht sowie die deutsche Unternehmenspraxis erlauben die Verbindung von Linien- und Stabsfunktion. Beide Rollen berichten direkt an den Geschäftsführer ohne Interessenkonflikt.", "s2_leg2_t": "Kein Handelsregister-Aufwand", "s2_leg2_d": "Es handelt sich um kein Organ und keine Prokura, daher ist kein KRS- oder Handelsregistereintrag nötig. Eine Ergänzungsvereinbarung zum Arbeitsvertrag und eine interne Organisationsanweisung genügen.", "s2_leg3_t": "Keine Kompetenzkonflikte 2027", "s2_leg3_d": "2027 bleibt die disziplinarische Führung der anderen Abteilungen unverändert. Das Mandat regelt fachliche Rechte - SAP-Datenzugang, Schnittstellenprüfung, Projektteams und Vortragsrecht bei der GF.", "s3_kicker": "03 / STRATEGISCHE PHILOSOPHIE BESTANDSMANAGEMENT", "s3_title": "Schiff und Klippen - wie Überbestände Prozessfehler verdecken", "s3_sub": "Hohe Lagerbestände binden Liquidität und kaschieren die wahren Ursachen von Störungen. Kontrolliertes Senken des Wasserstands macht Klippen sichtbar und dauerhaft lösbar.", "s3_diag_left_t": "Hoher Wasserstand (Überbestände)", "s3_diag_left_s": "Teure Puffer verdecken echte Schwachstellen im Werk", "s3_diag_right_t": "Pegel senken (Kontrolliert)", "s3_diag_right_s": "Ursachen treten zutage und werden dauerhaft beseitigt", "s3_ship_1": "WINKHAUS FERTIGUNG", "s3_ship_2": "PROZESSKONTROLLE", "s3_rock_1": "Ausschuss", "s3_rock_2": "Instabile Prozesse", "s3_rock_3": "Ausfälle", "s3_rock_4": "Datenqualität", "s3_rock_5": "Kommunikation", "s3_rock_6": "Transport & KLT", "s3_rock_7": "Schlechte Planung", "s3_rock_8": "Fehlende Regeln", "s3_proof_title": "Bewiesene Umsetzungspraxis aus der deutschen Industrie", "s3_p1_val": "< 20 Mio. EUR", "s3_p1_lbl": "Bestandsdeckelung bei Phoenix Contact trotz über 35 % Umsatzwachstum (Lagerumschlag > 3,0x).", "s3_p2_val": "-1,7 Mio. EUR", "s3_p2_lbl": "Senkung des Bestellpunkt-Werts bei Top-15-Drehteilen durch Verkürzung der WBZ von 120 auf 30 Tage.", "s3_p3_val": "600,6 lh", "s3_p3_lbl": "Stillstandszeit an Pressen bei PTM allein durch unkoordinierte Behälterwechsel - direkte Parallele zu unseren KLT.", "s4_kicker": "04 / AKTUELLES FOKUSTHEMA AUS DER WERKSBESPRECHUNG", "s4_title": "0-Dreher und hohe Bestände - von der Diagnose zur Liquidität", "s4_sub": "Bestände ohne Bewegung blockieren gleichzeitig gebundenes Kapital, wertvolle Stellplätze im Hochregallager sowie dringend benötigte KLT-Behälter.", "s4_c1_t": "1. Ursachen der 0-Dreher", "s4_c1_d": "Ungeprüfte Vertriebsprognosen, fehlende Lebenszyklus-Steuerung im SAP und manuelle Bauchgefühl-Bestellungen ohne verbindliches Regelwerk.", "s4_c2_t": "2. Doppelter Schaden für das Werk", "s4_c2_d": "Eingefrorenes Kapital ist nur die halbe Rechnung. Gleichzeitig blockieren Langsam- und 0-Dreher hunderte KLT-6421-Behälter, die an den Linien fehlen.", "s4_c3_t": "3. Maßnahmenplan 2027", "s4_c3_d": "Sofortiger Stopp für neuen Bestandsaufbau, Einführung der ABCD-Dispositionslogik (Dispo-Handbuch) sowie monatliche Bestandsrunde mit Fertigung, Einkauf und Vertrieb.", "s4_step_title": "Dreistufiger Bereinigungsprozess (SCO-Standard)", "s4_st1_t": "Schritt 1 - Klassifizierung und Stopp", "s4_st1_d": "Aufteilung aller Artikel ohne Bewegung über 12 Monate in drei Gruppen - Abverkauf über Vertrieb, interne Umarbeitung oder kontrollierte Verschrottung.", "s4_st2_t": "Schritt 2 - Bereinigung der SAP-Parameter", "s4_st2_d": "Überprüfung von Losgrößen, Sicherheitsbeständen (SB) und Wiederbeschaffungszeiten (WBZ) für A- und B-Artikel.", "s4_st3_t": "Schritt 3 - Freiräumen der KLT-Behälter", "s4_st3_d": "Umpacken blockierter 0-Dreher aus KLT-6421-Boxen in Einwegverpackungen und sofortige Rückführung der Behälter in den Werkskreislauf.", "s5_kicker": "05 / FORECAST UND DOMINOEFFEKT", "s5_title": "Prognosefehler treffen jede nachgelagerte Abteilung", "s5_sub": "Kein einzelner Abteilungsleiter kann das Forecast-Problem isoliert lösen, da die Kosten ungenauer Prognosen immer am Ende der Kette anfallen.", "s5_n1": "Forecast\n(Beratung / Vertrieb)", "s5_n2": "Einkauf\n(A. Mańczak)", "s5_n3": "Dispo & Planung\n(Bereich Fertigung)", "s5_n4": "Lager\n(M. Kaczmarek / P. Korsak)", "s5_n5": "Kundenservice\n(P. Jaworska / Export)", "s5_n6": "Transport & KLT\n(Logistik)", "s5_case1_t": "Folge von Unterzeichnung (Abrissgefahr)", "s5_case1_d": "Extreme Bedarfssprünge (Praxisbeispiel Phoenix Contact - Forecast 622 Stk. gegen 11.375 Stk. Abruf, also +1.728 %) führen zu teuren Sonderfahrten, Rüstverlusten und Lieferverzug.", "s5_case2_t": "Folge von Überzeichnung (Totes Kapital)", "s5_case2_d": "Überhöhte Prognosen (Praxisbeispiel Kabel mit 780.000 m Überzeichnung) erzeugen unmittelbar 0-Dreher, überfüllte Lager und unnötige Kapitalbindung.", "s5_box_t": "Auftrag des Sonderbeauftragten im Forecast-Prozess", "s5_box_d": "Einführung einer monatlichen Plausibilisierung zwischen Vertrieb, Planung und Einkauf sowie einer verbindlichen Frozen Zone für stabile Fertigungsaufträge.", "s6_kicker": "06 / HÖCHSTES OPERATIVES RISIKO", "s6_title": "KLT-Behälter - eine tickende Zeitbombe und neue Spielregeln 2027", "s6_sub": "Der unkontrollierte Schwund bei KLT 6421 und 4321 gefährdet die Produktionskontinuität. Wir beenden die Finanzierung kostenloser Lagerpuffer bei Kunden.", "s6_kpi1_v": "> 6.000 Stk.", "s6_kpi1_l": "Verlust an KLT-Behältern innerhalb von 17 Monaten", "s6_kpi2_v": "mind. 7x", "s6_kpi2_l": "Kritische Engpässe bei Groß-KLT 6421 (Jan. - Okt. 2026)", "s6_kpi3_v": "TOP 10", "s6_kpi3_l": "Persönliche Kundenbesuche im April und Mai 2027", "s6_left_t": "Risikoanalyse (Warum das System kippt)", "s6_right_t": "Lösungsplan 2027 (Vorab mit K. Ratajczak abgestimmt)", "s7_kicker": "07 / INTERAKTIVER KOSTEN- UND AUTOMATISIERUNGSRECHNER", "s7_title": "Kosten manueller Arbeit und Einsparpotenzial durch Digitalisierung", "s7_sub": "Das Tool berechnet die jährlichen Kosten wiederkehrender manueller Tätigkeiten in sechs Supply-Chain-Bereichen. Alle Parameter lassen sich im Gespräch live anpassen.", "s7_tab_log": "Logistik", "s7_tab_cs": "Kundenservice Export", "s7_tab_tr": "Transport", "s7_tab_wh": "Lager", "s7_tab_pp": "Produktionsplanung", "s7_tab_disp": "Disposition", "s7_tab_all": "GESAMT (Übersicht)", "s7_lbl_emp": "Anzahl Mitarbeiter im Bereich", "s7_lbl_hrs": "Manuelle Stunden pro Tag / MA", "s7_lbl_rate": "Arbeitgeber-Stundensatz (PLN)", "s7_lbl_auto": "Automatisierungspotenzial (%)", "s7_lbl_days": "Arbeitstage pro Jahr", "s7_lbl_inv": "Geschätzte Einführungskosten (PLN)", "s7_kpi_cost": "Jährliche Kosten manueller Arbeit", "s7_kpi_save": "Jährliches Einsparpotenzial", "s7_kpi_fte": "Freigesetzte Kapazität (FTE)", "s7_kpi_roi": "Kapitalrendite (ROI)", "s7_kpi_hrs": "Manuelle Stunden pro Jahr", "s7_btn_csv": "Ergebnis als CSV exportieren", "s7_wow_t": "Zusatznutzen - schnelle Werkzeuge ohne Wartezeit auf zentrale IT", "s7_wow_d": "Diese Anwendung ist der praktische Nachweis digitaler Umsetzungskraft. Ich entwickle eigenständig schlanke Offline-Tools für Winkhaus-Prozesse (0-Dreher-Cockpits, KLT-Besuchsprotokolle, Urlaubs- und Kompetenzmatrizen) ohne externe Agenturkosten.", "s8_kicker": "08 / PROZESS-CHECK METHODIK (KOOPERATIVE SOFT-VERSION)", "s8_title": "End-to-End Bestandsaufnahme ohne interne Reibungsverluste", "s8_sub": "Basierend auf dem bewährten 8-Stufen-Diagnoseraster von Phoenix Contact. Statt harter Kontrollen führen wir kurze Arbeitsrunden (60 - 90 Min.) an den Schnittstellen durch.", "s8_m1_t": "01 / Forecast", "s8_m1_d": "Prognosequalität, rechtzeitige Anpassungen, fehlerfreie EDI-Abrufe.", "s8_m2_t": "02 / Stücklisten", "s8_m2_d": "Stücklistenfehler, fehlende Artikelanlagen im ERP, Lebenszyklus-Steuerung.", "s8_m3_t": "03 / Stammdaten Einkauf", "s8_m3_d": "Abgleich hinterlegter Lieferzeiten gegen reale Lieferperformance (PLAN / IST).", "s8_m4_t": "04 / Dispoparameter", "s8_m4_d": "Berechnung Sicherheitsbestand (SB), optimale Losgrößen (EOQ), ABCD-Logik.", "s8_m5_t": "05 / Disposition", "s8_m5_d": "Fehlende Auftragsbestätigungen (AB), Fehlteilliste, Mehr- und Mindermengen.", "s8_m6_t": "06 / Lieferanten", "s8_m6_d": "Kapazitätsengpässe, lange Laufzeiten, manuelle Bestellauslösung.", "s8_m7_t": "07 / Fertigung", "s8_m7_d": "Aktualität von Fertigungs- und Rüstzeiten, Umlagerungen zwischen Werken.", "s8_m8_t": "08 / Lager", "s8_m8_d": "Klare Trennung MTO / MTS, Abbau 0-Dreher, realistische Kundenlieferzeiten.", "s8_foot_t": "Zusammenarbeit auf Augenhöhe mit den Fachbereichen", "s8_foot_d": "S. Kauch gewinnt stabilere Pläne und verfügbare KLT, K. Ratajczak Unterstützung bei Top-10-Kunden und die Geschäftsführung ein einheitliches Lagebild statt vier Einzelberichten.", "s9_kicker": "09 / ZOLLSICHERHEIT UND AKTIVE REKRUTIERUNG", "s9_title": "Übergangsbrücke Gerlach und Dauerziel - Hauptspezialist für Zoll", "s9_sub": "Die Zentrale in Telgte sieht die externe Agentur klar als Übergangslösung. Wir sichern den AEO-Status ab dem 1. Januar vollständig ab und treiben parallel die Festanstellung voran.", "s9_p1_badge": "OPERATIVES FUNDAMENT", "s9_p1_t": "Kernteam Rydzyna und AEO-Status", "s9_p2_badge": "ÜBERGANGSPHASE (TELGTE)", "s9_p2_t": "Sicherheitsbrücke - Gerlach Posen", "s9_p3_badge": "DAUERZIEL 2027", "s9_p3_t": "Rekrutierung Hauptspezialist Zoll", "s10_kicker": "10 / ROADMAP 2027 - 2028 UND ARGUMENTE FÜR TELGTE", "s10_title": "Umsetzungsplan bis 2028 und Entscheidungsbasis für die Zentrale", "s10_sub": "Konkreter Fahrplan für die ersten 100 Tage bis zum Aufbau der Abteilung Supply Chain Operations im Einklang mit den Winkhaus-Werten.", "s10_q1_t": "Q1 - Q2 2027 (Die ersten 100 Tage)", "s10_q1_d": "Übernahme der Logistikleitung, Betrieb der Gerlach-Brücke, aktives LinkedIn-Sourcing für Zoll, 0-Dreher-Stopp sowie Besuchstour bei Top-10-Kunden (April - Mai) für neue KLT-Regeln.", "s10_q2_t": "Q3 - Q4 2027 (Datenqualität und Prozesse)", "s10_q2_d": "Einarbeitung des Zollspezialisten, Ergebnisbericht aus dem 8-Stufen-Prozess-Check, Stammdatenbereinigung für SAP S/4HANA und GTS, Start erster Digitalisierungsmodule.", "s10_q3_t": "Jahr 2028 (Zielbild SCO)", "s10_q3_d": "Formelle Gründung der Abteilung Supply Chain Operations in Rydzyna, schrittweise Bündelung von Lagern, Disposition und Einkauf sowie Bewertung des Pfads zum Direktor SCO.", "s10_tel_title": "Argumentationspaket für die Abstimmung mit Telgte (M. Garthe und Geschäftsleitung)", "s10_t1_t": "Sicherheit (AEO und Zoll)", "s10_t1_d": "100 % Kontinuität nach dem Ausscheiden von S. Fórmanowski - verhandlungssicheres Deutsch, Gerlach-Brücke und aktive Stellenbesetzung.", "s10_t2_t": "Bereitschaft für SAP S/4HANA", "s10_t2_d": "Der Prozess-Check nach Phoenix-Methodik bereinigt Stammdaten, Forecast und 0-Dreher vor der Migration - keine Altfehler im neuen System.", "s10_t3_t": "Verantwortung für Kapital", "s10_t3_d": "Stopp des KLT-6421-Schwunds und Freisetzung gebundener Bestände ohne zehntausende Euro Honorar für externe Beratungsfirmen.", "s10_t4_t": "Innovation und ein Ansprechpartner", "s10_t4_d": "Eigene digitale Werkzeuge für das Werk sowie ein starker Ansprechpartner in Rydzyna auf Basis harter Zahlen, Daten und Fakten.", "s11a_kicker": "VERTRAGSKONDITIONEN 2027 - HAUPTVARIANTE", "s11a_title": "Bewertung des Doppelmandats - Paket Plan A", "s11a_sub": "Leistungsgerechte Vergütung für die Verbindung aus Linienfunktion (Logistikleiter), Stabsstelle der Geschäftsführung (SCO) und deutscher Führungserfahrung auf Direktorenebene.", "s11a_fix_t": "Grundgehalt (Fixum)", "s11a_fix_v": "26.000 PLN brutto", "s11a_fix_d": "Monatlich ab 01.01.2027 für die volle Personal-, Zoll- und Prozessverantwortung als Logistikleiter und Sonderbeauftragter SCO.", "s11a_var_t": "Jahresbonus (Zielvereinbarung)", "s11a_var_v": "15 % des Jahresfixums", "s11a_var_d": "Gekoppelt an messbare Ziele 2027 (AEO-Sicherheit und Besetzung Zoll, KLT-Steuerung, 0-Dreher-Abbau). Klare Abgrenzung zu bisherigen Prämien.", "s11a_car_t": "Dienstwagen (Operatives Arbeitsmittel)", "s11a_car_step1_btn": "Schritt 1 - Übernahme aus Bestand", "s11a_car_step2_btn": "Schritt 2 - Jahreswagen (Pragmatisch)", "s11a_car_v1": "Fahrzeugübernahme ab 01.01.2027", "s11a_car_d1": "Nahtlose Fortführung des Dienstwagens als Arbeitsmittel für die Werklogistikleitung und die Stabsfunktion der Geschäftsführung.", "s11a_car_v2": "Pragmatische Lösung - Jahreswagen", "s11a_car_d2": "Falls kein Poolfahrzeug frei ist - Auswahl eines jungen Jahreswagens mit geringer Laufleistung. Deutlich günstigere Leasingrate, kein Erstjahres-Wertverlust, bessere Ausstattung.", "s11a_car_just_t": "Klare geschäftliche Begründung für 2027", "s11a_roi_t": "Wirtschaftliche Gegenrechnung für das Unternehmen", "s11a_roi_d": "Die Sicherung von über 6.000 KLT-Behältern, Kapitalfreisetzung aus 0-Drehern, gesparte Headhunter-Gebühren und Prozessautomatisierung decken die Paketkosten mehrfach ab.", "s11b_kicker": "VERTRAGSKONDITIONEN 2027 - ALTERNATIVVARIANTE", "s11b_title": "Übergangslösung ohne Dienstwagen 2027 - Plan B", "s11b_sub": "Sollte die Flottenplanung für 2027 kein Fahrzeug zulassen, schlage ich eine klare finanzielle Kompensation mit verbindlicher Flottengarantie ab 2028 vor.", "s11b_fix_t": "Grundgehalt (inkl. Kompensation)", "s11b_fix_v": "27.000 PLN brutto", "s11b_fix_d": "Korridor 26.500 - 27.500 PLN brutto monatlich ab 01.01.2027 - das höhere Fixum gleicht den Verzicht auf den Dienstwagen im Jahr 2027 aus.", "s11b_var_t": "Jahresbonus (Zielvereinbarung)", "s11b_var_v": "15 % des Jahresfixums", "s11b_var_d": "Gekoppelt an harte Ergebnisse 2027 (AEO und Zoll-Rekrutierung, KLT-Kreislauf und Top-10-Besuche, 0-Dreher-Reduktion).", "s11b_car_t": "Schriftliche Garantie ab 2028", "s11b_car_v": "Dienstwagen ab 01.01.2028", "s11b_car_d": "Verbindliche Aufnahme in die Ergänzungsvereinbarung für den Flottenanspruch ab Januar 2028 sowie strukturierter Review zum Direktor SCO.", "s11b_trav_t": "Dienstreiseregelung für 2027", "s11b_trav_d": "Für das Jahr 2027 erfolgen Fahrten nach Telgte sowie die Top-10-Kundenbesuche auf Basis klarer Poolfahrzeug-Regelungen oder voller Reisekostenerstattung.", "btn_add_item": "+ Punkt hinzufügen", "modal_add_title": "Neuer Listenpunkt (PL / DE)", "confirm_del_item": "Diesen Punkt in beiden Sprachen löschen?", "s0_kicker": "ROLLEN- UND STRUKTURARCHITEKTUR  /  WINKHAUS POLSKA", "s0_title": "Von der Einarbeitung\nzum Doppelmandat", "s0_sub1": "Transformationsstrategie für Logistik und Supply Chain Operations (2027 - 2028)", "s0_sub2": "Übergang von der Beobachtungsphase 2026 zur vollen Linien- und Prozessverantwortung ab dem 1. Januar 2027.", "s0_role_mid": "Logistikleiter und Sonderbeauftragter der Geschäftsführung Supply Chain Operations (SCO)", "s0_author": "Peter Szuchmilski-Biskupski", "s0_author_role": "Logistikleiter und Sonderbeauftragter der Geschäftsführung Supply Chain Operations", "s0_author_loc": "Winkhaus Polska Sp. z o.o. - Werk Rydzyna", "s7_btn_zero_dept": "Bereich auf 0 setzen", "s7_btn_zero_all": "Alle Bereiche auf 0 setzen", "s7_btn_reset_calc": "Startwerte wiederherstellen", "btn_load_html": "Stand laden", "toast_loaded": "Gespeicherte Änderungen geladen aus Datei", "toast_saved": "HTML-Datei mit Ihren Änderungen gespeichert", "toast_load_err": "Datei konnte nicht gelesen werden. Bitte eine aus dieser Präsentation gespeicherte HTML-Datei wählen.", "s11_title": "Vielen Dank für Ihre Aufmerksamkeit", "s11_brand": "Winkhaus.", "s11_sub": "Ich freue mich auf den gemeinsamen Austausch und die nächsten Schritte für 2027.", "s11_tagline": "Der Erfolgsgarant\nunserer Kunden", "s11_author": "Peter Szuchmilski-Biskupski", "s11_contact": "Logistikleiter und Sonderbeauftragter der Geschäftsführung Supply Chain Operations", "s3_sim_slider_lbl": "Bestandsabbau simulieren (Regler nach rechts ziehen)", "s3_sim_water_lbl": "Wasserstand (Bestand)", "s3_sim_cash_lbl": "Freie Liquidität", "s3_sim_risk_lbl": "Sichtbare Klippen", "s3_btn_state1": "Überbestände", "s3_btn_state2": "Kontrolliert senken", "s3_btn_state3": "Zu harter Schnitt", "s3_btn_solve": "Klippen lösen (SCO)", "s3_btn_reset_rocks": "Klippen zurücksetzen", "s3_status_safe": "HOHER BESTAND - FEHLER BLEIBEN VERDECKT", "s3_status_warn": "WARNUNG - PROZESSPROBLEME WERDEN SICHTBAR", "s3_status_danger": "ALARM - SCHIFF LÄUFT AUF KLIPPEN AUF", "s3_status_sco": "SCO-ZIEL - SCHLANKER BESTAND, FREIE FAHRT", "s3_card1_t": "1. Hoher Wasserstand (Überbestände)", "s3_card1_d": "Hohe Puffer verdecken echte Schwachstellen im Werk und binden unnötig Millionen-Liquidität.", "s3_card2_t": "2. Pegel senken deckt Klippen auf", "s3_card2_d": "Ein unkontrollierter Bestandsabbau gefährdet die Fertigung. Schrittweises Senken macht die wahren Ursachen sichtbar.", "s3_card3_t": "3. Transfer auf Rydzyna und Telgte (SCO-Plan)", "s3_card3_d": "Klicken Sie auf sichtbare Klippen oder auf SCO - wir beseitigen Ursachen (SAP-Daten, KLT, WBZ) für sichere Fahrt bei niedrigem Bestand.", "s3_click_hint": "Tipp - Regler nach rechts ziehen und anschließend orange oder rote Klippen anklicken, um deren Beseitigung zu zeigen."}};
 const DEFAULT_META = {"calcDays": 250, "calcInvest": 35000, "hiddenIds": [], "logoDataUrl": "data:image/png;base64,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", "saveTimestamp": 0};
 const DEFAULT_LISTS = {"s1_ist": [{"pl": "Brak formalnej odpowiedzialności personalnej za zespół logistyki i cła.", "de": "Keine formelle disziplinarische Personalverantwortung für das Logistik- und Zollteam."}, {"pl": "Funkcja wdrożeniowa i wspierająca w okresie przejściowym w Rydzynie.", "de": "Einarbeitungs- und Unterstützungsfunktion während der Übergangsphase in Rydzyna."}, {"pl": "Sukcesja wiedzy operacyjnej po Sławomirze Fórmanowskim bez decyzyjności liniowej.", "de": "Strukturierte Wissensübernahme von Sławomir Fórmanowski ohne Linienentscheidungsbefugnis."}, {"pl": "Świadoma pokora, wstrzemięźliwość i obserwacja styków między działami przed proponowaniem zmian.", "de": "Bewusste Zurückhaltung, Demut und gründliche Analyse der Schnittstellen vor Veränderungsvorschlägen."}, {"pl": "Budowa fundamentu eksperckiego - 80-godzinna certyfikacja celna JGT i analiza wąskich gardeł.", "de": "Aufbau der Fachbasis - 80-stündige Zollzertifizierung (JGT) und Identifikation operativer Engpässe."}], "s1_f1": [{"pl": "Pełne zarządzanie zespołem logistyki, importem oraz eksportem.", "de": "Volle Führung des Logistikteams sowie Steuerung von Import und Export."}, {"pl": "Nadzór nad gospodarką opakowaniami zwrotnymi (KLT, palety, regały) i polityką celną.", "de": "Verantwortung für Mehrwegverpackungen (KLT, Paletten, Gestelle) und Zollpolitik."}, {"pl": "Pozyskanie i wdrożenie Głównego Specjalisty ds. Celnych oraz utrzymanie statusu AEO.", "de": "Rekrutierung und Einarbeitung des Hauptspezialisten für Zoll sowie Sicherung des AEO-Status."}], "s1_f2": [{"pl": "Bezpośrednie wsparcie Zarządu i reprezentowanie Rydzyny wobec centrali w Telgte.", "de": "Direkte Unterstützung der Geschäftsführung und Vertretung Rydzynas gegenüber der Zentrale in Telgte."}, {"pl": "Optymalizacja procesów w obszarach Forecast, Obsługa Klienta (Eksport i Transport), Planowanie Produkcji, Dyspozycja, Zakupy i Magazyny.", "de": "Prozessoptimierung in Forecast, Kundenservice (Export und Transport), Produktionsplanung, Disposition, Einkauf und Lagern."}, {"pl": "Wizja do 2028 roku - utworzenie działu Supply Chain Operations, przejęcie magazynów, dyspozycji i zakupów, cel Dyrektor SCO.", "de": "Vision bis 2028 - Aufbau der Abteilung Supply Chain Operations mit Übernahme von Lagern, Disposition und Einkauf, Ziel Direktor SCO."}], "s6_left": [{"pl": "Pętla zwrotów przez system Comepack przestała działać w 2026 roku, a klienci traktują nasze skrzynki jako darmowy magazyn.", "de": "Der Rückführkreislauf über Comepack ist 2026 ausgefallen, ausländische Kunden nutzen unsere Boxen als kostenlose Lagerpuffer."}, {"pl": "Dotychczasowy model inwentaryzacji pozwalał klientom jedynie potwierdzać nasze stany z SAP zamiast faktycznie liczyć opakowania na swoich halach.", "de": "Bisher haben wir unseren Kunden die SAP-Buchbestände vorgegeben, statt eine echte physische Zählung vor Ort einzufordern."}, {"pl": "Incydent SAP (nieuzgodniona zmiana kraju pochodzenia KLT) uderzył jednocześnie w Winkhaus Polska oraz Aug. Winkhaus Werk Rydzyna, grożąc blokadą w PUESC i naruszeniem AEO.", "de": "SAP-Vorfall (unangekündigte Änderung des KLT-Ursprungslands) traf gleichzeitig Winkhaus Polska und das Aug. Winkhaus Werk Rydzyna mit Risiko für PUESC und AEO."}], "s6_right": [{"pl": "Zmiana zasad inwentaryzacji - przestajemy podawać klientom stany z systemu, wymagamy samodzielnego policzenia i zadeklarowania fizycznych stanów KLT.", "de": "Systemwechsel bei der Inventur - wir geben keine Buchbestände mehr vor, sondern erwarten eine verbindliche Eigenzählung und Rückmeldung durch den Kunden."}, {"pl": "Kwiecień - maj 2027 - bezpośrednie wizyty u Top 10 klientów. Poznanie partnerów, omówienie nowych zasad rozliczania oraz zebranie pomysłów na usprawnienia po obu stronach.", "de": "April - Mai 2027 - Besuchstour bei unseren Top-10-Kunden zum persönlichen Kennenlernen, Abstimmung der neuen Regeln und beidseitigen Prozessverbesserungen."}, {"pl": "Zasada czterech oczu dla danych podstawowych SAP (Master Data Governance) oraz twarde audyty czystości u dostawcy Kamal i na hali produkcyjnej.", "de": "Verbindliches 4-Augen-Prinzip für SAP-Stammdaten (Master Data Governance) sowie Sauberkeitsaudits bei Kamal und auf dem Shopfloor."}], "s9_p1": [{"pl": "Doświadczony zespół (20 - 30+ lat praktyki - S. Zalesiński 24 certyfikaty, R. Samol, J. Lisowska, J. Łuc, K. Kuźnik i P. Kubiak).", "de": "Erfahrenes Team (20 - 30+ Jahre Praxis - S. Zalesiński 24 Zertifikate, R. Samol, J. Lisowska, J. Łuc, K. Kuźnik und P. Kubiak)."}, {"pl": "Oficjalny raport IAS Poznań - ocena „Niedrig” we wszystkich 8 obszarach, zero zaleceń („Brak”), brak kontroli w 2026 roku.", "de": "Offizieller AEO-Bericht IAS Posen - Status „Niedrig“ in allen 8 Prüffeldern, keine Auflagen („Brak“), keine Prüfung 2026."}, {"pl": "Moja certyfikacja celna (80 godz.) oraz optymalizacja świadectw pochodzenia (oszczędność 2 godzin na dokumencie).", "de": "Eigene 80h-Zollzertifizierung sowie KI-gestützte Optimierung von Ursprungszeugnissen (-2 Stunden je UZ)."}], "s9_p2": [{"pl": "Ryczałt 1.200 zł / mies. (~279 EUR) za 6 godz. doradztwa z przenoszeniem niewykorzystanych godzin i pełną obsługą po niemiecku.", "de": "Monatspauschale 1.200 PLN (~279 EUR) inkl. 6 Std. Beratung mit Stundenübertrag und voller Fachkommunikation auf Deutsch."}, {"pl": "Audyt otwarcia i raport dwujęzyczny (PL / DE) za 3.200 zł (~744 EUR), umowa na 6 miesięcy z 1-miesięcznym wypowiedzeniem.", "de": "Eröffnungsaudit inkl. zweisprachigem Bericht (DE / PL) für 3.200 PLN (~744 EUR), 6 Monate Laufzeit, 1 Monat Kündigungsfrist."}, {"pl": "Zero ryzyka długiego wiązania spółki i pełna osłona przy wnioskach WIT, WIP oraz kontaktach z UCS / KAS.", "de": "Kein langfristiges Bindungsrisiko und volle Rechtssicherheit bei WIT-, WIP- und Behördenanträgen."}], "s9_p3": [{"pl": "Rynek stawia trudne warunki (żądania 100% pracy zdalnej, brak chęci relokacji, słaby niemiecki) - dwie agencje zewnętrzne nie dostarczyły trafnych profili.", "de": "Schwierige Marktlage (100 % Home-Office-Forderungen, fehlende Umzugsbereitschaft, Sprachbarrieren) - zwei Headhunter lieferten keine passenden Profile."}, {"pl": "Na prośbę Prezesa ponownie aktywuję własny direct search na LinkedIn, docierając bezpośrednio do ekspertów branżowych.", "de": "Auf Wunsch der Geschäftsführung reaktiviere ich mein direktes Active Sourcing auf LinkedIn für gezielte Expertenansprache."}, {"pl": "Elastyczność menedżerska ponad podziałami działowymi oraz realna szansa na oszczędzenie prowizji headhunterskiej.", "de": "Unternehmerische Flexibilität über Abteilungsgrenzen hinweg und reale Einsparung hoher Headhunter-Provisionen."}], "s11a_just": [{"pl": "Regularne wizyty robocze w centrali w Telgte i Münster (SAP S/4HANA, GTS, koordynacja z M. Garthe i zespołem celnym).", "de": "Regelmäßige Dienstreisen in die Zentrale nach Telgte und Münster (SAP S/4HANA, GTS, Abstimmung mit M. Garthe und dem Zollteam)."}, {"pl": "Kwiecień - maj 2027 - objazd Top 10 klientów w Polsce w sprawie zmiany modelu inwentaryzacji KLT (plan wstępnie omówiony z K. Ratajczakiem).", "de": "April - Mai 2027 - Besuchstour bei unseren Top-10-Kunden in Polen zur Umstellung der KLT-Inventur (vorab mit K. Ratajczak besprochen)."}, {"pl": "Przypisanie auta do mandatu Pełnomocnika Zarządu chroni politykę floty przed roszczeniami innych kierowników działów.", "de": "Die Bindung an das Mandat des Sonderbeauftragten schützt die bestehende Flottenrichtlinie gegenüber anderen Abteilungsleitern."}]};
 const DEFAULT_CALC = [{"id": "log", "key": "s7_tab_log", "emp": 6, "hrs": 2.0, "rate": 65, "auto": 55}, {"id": "cs", "key": "s7_tab_cs", "emp": 5, "hrs": 2.0, "rate": 60, "auto": 60}, {"id": "tr", "key": "s7_tab_tr", "emp": 3, "hrs": 2.0, "rate": 62, "auto": 50}, {"id": "wh", "key": "s7_tab_wh", "emp": 12, "hrs": 1.0, "rate": 52, "auto": 40}, {"id": "pp", "key": "s7_tab_pp", "emp": 4, "hrs": 2.5, "rate": 72, "auto": 60}, {"id": "disp", "key": "s7_tab_disp", "emp": 4, "hrs": 2.5, "rate": 70, "auto": 65}];
@@ -1875,7 +2391,7 @@ const DEFAULT_CALC = [{"id": "log", "key": "s7_tab_log", "emp": 6, "hrs": 2.0, "
 
 <script>
 
-const STORAGE_KEY = 'wh_sco_deck_v7_state';
+const STORAGE_KEY = 'wh_sco_deck_v8_state';
 let state = {
   lang: 'pl',
   i18n: JSON.parse(JSON.stringify(DEFAULT_I18N)),
@@ -2213,6 +2729,7 @@ function applyTranslations() {
   renderDynamicLists();
   rebuildSlideDropdown();
   renderCalculator();
+  renderShipSimulator();
 }
 
 function setLang(l) {
@@ -2668,6 +3185,177 @@ function exportCalcCSV() {
   a.download = 'Winkhaus_Kalkulator_Automatyzacji_SCO.csv';
   a.click();
   URL.revokeObjectURL(url);
+}
+
+
+/* INTERACTIVE SHIP & ROCKS SIMULATOR (SLIDE 03) */
+let shipDropVal = 0;
+let solvedRocks = {};
+
+function onShipSliderInput(val) {
+  shipDropVal = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+  renderShipSimulator();
+}
+
+function setShipPreset(val, solveAll) {
+  shipDropVal = val;
+  if (solveAll) {
+    ['r1','r2','r3','r4','r5','r6','r7','r8'].forEach(function(id) { solvedRocks[id] = true; });
+  } else {
+    solvedRocks = {};
+  }
+  const slider = document.getElementById('shipSlider');
+  if (slider) slider.value = shipDropVal;
+  renderShipSimulator();
+}
+
+function toggleRockSolved(rockId) {
+  if (editMode) return;
+  if (solvedRocks[rockId]) {
+    delete solvedRocks[rockId];
+  } else {
+    solvedRocks[rockId] = true;
+  }
+  renderShipSimulator();
+}
+
+function toggleAllRocksSCO() {
+  const allIds = ['r1','r2','r3','r4','r5','r6','r7','r8'];
+  const allSolved = allIds.every(function(id) { return !!solvedRocks[id]; });
+  if (allSolved) {
+    solvedRocks = {};
+  } else {
+    allIds.forEach(function(id) { solvedRocks[id] = true; });
+    if (shipDropVal < 60) shipDropVal = 78;
+    const slider = document.getElementById('shipSlider');
+    if (slider) slider.value = shipDropVal;
+  }
+  renderShipSimulator();
+}
+
+function renderShipSimulator() {
+  const viewport = document.getElementById('oceanViewport');
+  const shipRig = document.getElementById('shipRig');
+  const waterBody = document.getElementById('waterBody');
+  const waterFront = document.getElementById('waterFrontLine');
+  const beacon = document.getElementById('shipBeacon');
+  if (!viewport || !shipRig || !waterBody) return;
+
+  const v = shipDropVal;
+  const waterHeight = Math.round(220 - v * 1.42);
+  waterBody.style.height = waterHeight + 'px';
+  if (waterFront) waterFront.style.bottom = Math.max(66, waterHeight - 4) + 'px';
+
+  const shipTop = Math.round(10 + v * 1.36);
+  shipRig.style.top = shipTop + 'px';
+
+  const rocks = viewport.querySelectorAll('.reef-rock');
+  let orangeCount = 0;
+  let redCount = 0;
+  let solvedCount = 0;
+
+  rocks.forEach(function(el) {
+    const rid = el.getAttribute('data-rock-id');
+    const tier = parseInt(el.getAttribute('data-tier'), 10);
+    el.classList.remove('rock-orange', 'rock-red', 'rock-solved');
+
+    if (solvedRocks[rid]) {
+      el.classList.add('rock-solved');
+      solvedCount++;
+      return;
+    }
+
+    if (tier === 1) {
+      if (v >= 65) {
+        el.classList.add('rock-red');
+        redCount++;
+      } else if (v >= 22) {
+        el.classList.add('rock-orange');
+        orangeCount++;
+      }
+    } else if (tier === 2) {
+      if (v >= 78) {
+        el.classList.add('rock-red');
+        redCount++;
+      } else if (v >= 45) {
+        el.classList.add('rock-orange');
+        orangeCount++;
+      }
+    } else if (tier === 3) {
+      if (v >= 90) {
+        el.classList.add('rock-red');
+        redCount++;
+      } else if (v >= 68) {
+        el.classList.add('rock-orange');
+        orangeCount++;
+      }
+    }
+  });
+
+  let mode = 'safe';
+  if (redCount > 0) {
+    mode = 'danger';
+  } else if (orangeCount > 0) {
+    mode = 'warn';
+  } else if (v >= 25 && solvedCount > 0) {
+    mode = 'sco';
+  }
+
+  viewport.classList.remove('state-warn', 'state-danger', 'state-sco');
+  if (mode !== 'safe') viewport.classList.add('state-' + mode);
+
+  if (mode === 'danger') {
+    shipRig.style.transform = 'rotate(-5.5deg)';
+    if (beacon) beacon.setAttribute('fill', '#EF4444');
+  } else if (mode === 'warn') {
+    shipRig.style.transform = 'rotate(-1.8deg)';
+    if (beacon) beacon.setAttribute('fill', '#F59E0B');
+  } else if (mode === 'sco') {
+    shipRig.style.transform = 'rotate(0deg)';
+    if (beacon) beacon.setAttribute('fill', '#22C55E');
+  } else {
+    shipRig.style.transform = 'rotate(0deg)';
+    if (beacon) beacon.setAttribute('fill', '#38BDF8');
+  }
+
+  const pill = document.getElementById('simStatusPill');
+  const pillText = document.getElementById('simStatusText');
+  if (pill && pillText) {
+    pill.className = 'sim-status-pill' + (mode !== 'safe' ? ' ' + mode : '');
+    pillText.textContent = t('s3_status_' + mode);
+  }
+
+  const waterPct = Math.round(100 - v * 0.80);
+  const cashPct = Math.round(v * 0.80);
+  const exposedTotal = orangeCount + redCount;
+  const pctEl = document.getElementById('shipDropPct');
+  const wEl = document.getElementById('simWaterVal');
+  const cEl = document.getElementById('simCashVal');
+  const rEl = document.getElementById('simRiskVal');
+  if (pctEl) pctEl.textContent = v + '%';
+  if (wEl) wEl.textContent = waterPct + '%';
+  if (cEl) cEl.textContent = (cashPct > 0 ? '+' : '') + cashPct + '%';
+  if (rEl) rEl.textContent = exposedTotal + ' / 8';
+
+  const p0 = document.getElementById('presetShip0');
+  const p50 = document.getElementById('presetShip50');
+  const p88 = document.getElementById('presetShip88');
+  const bSco = document.getElementById('btnToggleSolveRocks');
+  if (p0) p0.classList.toggle('active', mode === 'safe' && v < 22);
+  if (p50) p50.classList.toggle('active', mode === 'warn');
+  if (p88) p88.classList.toggle('active', mode === 'danger');
+  if (bSco) {
+    const allSolved = solvedCount === 8;
+    bSco.classList.toggle('active', allSolved || mode === 'sco');
+    bSco.textContent = allSolved ? t('s3_btn_reset_rocks') : t('s3_btn_solve');
+  }
+
+  const c1 = document.getElementById('phaseCard1');
+  const c2 = document.getElementById('phaseCard2');
+  const c3 = document.getElementById('phaseCard3');
+  if (c1) c1.classList.toggle('active-phase', mode === 'safe');
+  if (c2) c2.classList.toggle('active-phase', mode === 'warn' || mode === 'danger');
+  if (c3) c3.classList.toggle('active-phase', mode === 'sco');
 }
 
 /* KEYBOARD SHORTCUTS */
